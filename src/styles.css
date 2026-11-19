@@ -317,6 +317,312 @@ a {
   margin-bottom: 8px;
 }
 
+/* ---------- Small text helpers ---------- */
+.muted {
+  color: var(--text-muted);
+}
+
+.text-danger {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.btn-danger-solid {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger-solid:hover {
+  background: #dc2626;
+}
+
+/* ---------- Chips (small colored labels) ---------- */
+.chip {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.chip-primary { background: var(--primary-soft); color: var(--primary-darker); }
+.chip-warning { background: var(--warning-soft); color: #92400e; }
+.chip-danger  { background: var(--danger-soft);  color: #b91c1c; }
+.chip-success { background: var(--success-soft); color: #166534; }
+.chip-muted   { background: var(--surface-muted); color: var(--text-muted); }
+
+/* ---------- Progress bar ---------- */
+.progress {
+  height: 8px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.progress-primary { background: var(--primary); }
+.progress-success { background: var(--success); }
+.progress-warning { background: var(--warning); }
+.progress-danger  { background: var(--danger); }
+
+/* ---------- Confirm (delete) ---------- */
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.confirm-question {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+/* ---------- Home: compact banner once events exist ---------- */
+.hero-compact {
+  padding: 28px 40px;
+}
+
+.hero-compact .hero-art {
+  max-width: 230px;
+}
+
+/* ---------- Event cards ---------- */
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.event-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.event-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.event-card-title {
+  min-width: 0; /* lets long names wrap instead of stretching the card */
+}
+
+.event-card-title h3 {
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+.event-card-title h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.event-card-title h3 a:hover {
+  color: var(--primary-dark);
+}
+
+.event-card-title p {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+/* calendar-page style date badge */
+.date-badge {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.date-badge-month {
+  width: 100%;
+  padding: 2px 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.date-badge-day {
+  padding: 2px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.event-card-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.event-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Forms ---------- */
+.form-page {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--primary-dark);
+}
+
+.form-card {
+  padding: 32px;
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.form-header .feature-icon {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.form-header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 2px;
+}
+
+.form-header p {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfcfe;
+  font: inherit;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+  background: #fff;
+}
+
+.field-error input,
+.field-error textarea,
+.field-error select {
+  border-color: var(--danger);
+  background: #fffafa;
+}
+
+.field-message {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 16px;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
 /* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--border);
@@ -368,6 +674,35 @@ a {
   .main {
     padding-top: 20px;
     gap: 24px;
+  }
+
+  .hero-compact {
+    padding: 24px 20px;
+  }
+
+  .hero-compact .hero-art {
+    display: none; /* save space on phones once the user has events */
+  }
+
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 22px 18px;
+  }
+
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse; /* main button on top, full width */
+  }
+
+  .form-actions .btn {
+    width: 100%;
   }
 }
 

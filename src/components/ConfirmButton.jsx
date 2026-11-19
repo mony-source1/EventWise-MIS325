@@ -1,0 +1,40 @@
+// ConfirmButton: a "Delete" button that asks "Are you sure?" before doing anything.
+// First click shows Yes / Cancel. Only "Yes" runs onConfirm.
+import { useState } from 'react';
+
+export default function ConfirmButton({
+  onConfirm,
+  label = 'Delete',
+  question = 'Delete?',
+  className = 'btn btn-danger btn-sm',
+}) {
+  const [asking, setAsking] = useState(false);
+
+  if (!asking) {
+    return (
+      <button type="button" className={className} onClick={() => setAsking(true)}>
+        {label}
+      </button>
+    );
+  }
+
+  return (
+    <span className="confirm" role="group" aria-label={question}>
+      <span className="confirm-question">{question}</span>
+      <button
+        type="button"
+        className="btn btn-danger-solid btn-sm"
+        onClick={() => {
+          setAsking(false);
+          onConfirm();
+        }}
+        autoFocus
+      >
+        Yes
+      </button>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAsking(false)}>
+        Cancel
+      </button>
+    </span>
+  );
+}
