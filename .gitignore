@@ -1,0 +1,20 @@
+# Installed packages (recreated by "npm install")
+node_modules/
+
+# Production build output (recreated by "npm run build")
+dist/
+
+# Vercel local settings
+.vercel/
+
+# Logs and editor/OS files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+
+# Environment files (never commit secrets)
+.env
+.env.*
