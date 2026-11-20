@@ -1,17 +1,24 @@
-// EventDashboard: the main working page for ONE event (/events/:id).
+// EventDashboard: the main working page for ONE event (/events/[id]).
 // Top: a banner with the event's details. Below: tabs for Overview, Budget, Guests, Tasks & Risks.
 //
 // How data flows:
-//   - The event is read fresh from storage every time this page draws itself.
-//   - Each tab receives the `event` plus a `refresh` function.
-//   - When a tab changes something (e.g. adds a guest), it saves to storage and calls refresh(),
-//     which makes this page draw again with the new data.
-import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { getEvent, deleteEvent } from '../storage.js';
-import { formatDate, formatMoney, countdownLabel, daysUntil } from '../utils.js';
-import ConfirmButton from '../components/ConfirmButton.jsx';
-import usePageTitle from '../usePageTitle.js';
+//   1. When the page opens, it loads the event from the data layer (showing "Loading event…").
+//   2. Each tab receives the `event` plus a `save` function.
+//   3. When a tab changes something (e.g. adds a guest), it calls
+//        save(() => addItem(event.id, 'guests', {...}))
+//      save() waits for the data layer, then shows the updated event on screen.
+//      If something goes wrong, it shows an error message instead.
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { getEvent, deleteEvent } from '@/lib/data.js';
+import { formatDate, formatMoney, countdownLabel, daysUntil } from '@/lib/utils.js';
+import ConfirmButton from '@/components/ConfirmButton.jsx';
+import Loading from '@/components/Loading.jsx';
+import MessageCard from '@/components/MessageCard.jsx';
+import usePageTitle from '@/lib/usePageTitle.js';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
 import GuestsTab from './tabs/GuestsTab.jsx';
@@ -27,41 +34,79 @@ const TABS = [
 
 export default function EventDashboard() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   // The chosen tab is kept in the address (?tab=...) so a page refresh stays on the same tab
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = TABS.some((t) => t.id === searchParams.get('tab'))
-    ? searchParams.get('tab')
-    : 'overview';
+  const searchParams = useSearchParams();
+  const tabInAddress = searchParams.get('tab');
+  const activeTab = TABS.some((t) => t.id === tabInAddress) ? tabInAddress : 'overview';
 
-  // Calling refresh() changes this number, which tells React to draw the page again
-  const [, setVersion] = useState(0);
-  const refresh = () => setVersion((v) => v + 1);
+  // event: undefined = still loading, null = not found, object = the event
+  const [event, setEvent] = useState(undefined);
+  const [busy, setBusy] = useState(false); // true while a change is being saved
+  const [error, setError] = useState('');
 
-  const event = getEvent(id);
-  usePageTitle(event ? event.name : 'Event not found');
+  usePageTitle(event ? event.name : event === null ? 'Event not found' : null);
 
-  if (!event) {
+  // Load the event when the page opens (and again if the id in the address changes)
+  useEffect(() => {
+    setEvent(undefined);
+    getEvent(id)
+      .then(setEvent)
+      .catch(() => setError('This event could not be loaded. Please refresh the page.'));
+  }, [id]);
+
+  // Runs a change (add / update / remove), then shows the updated event.
+  // Returns true if it worked, so a form knows it can clear itself.
+  async function save(change) {
+    setBusy(true);
+    setError('');
+    try {
+      const updated = await change();
+      setEvent(updated);
+      return true;
+    } catch {
+      setError('That change could not be saved. Please try again.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (error && event === undefined) {
     return (
-      <div className="empty-state card">
-        <span className="empty-icon" aria-hidden="true">🔍</span>
-        <h1>Event not found</h1>
-        <p>This event may have been deleted, or the link may be wrong.</p>
-        <Link to="/" className="btn btn-primary">
-          Back to My Events
-        </Link>
-      </div>
+      <MessageCard icon="⚠️" title="Something went wrong">
+        {error}
+      </MessageCard>
+    );
+  }
+  if (event === undefined) return <Loading label="Loading event…" />;
+  if (event === null) {
+    return (
+      <MessageCard icon="🔍" title="Event not found">
+        This event may have been deleted, or the link may be wrong.
+      </MessageCard>
     );
   }
 
   function openTab(tabId) {
-    setSearchParams(tabId === 'overview' ? {} : { tab: tabId });
+    // Only the "?tab=..." part of the address changes, so we update it with the browser's own
+    // history.replaceState instead of a full Next.js navigation. Next.js keeps useSearchParams()
+    // in sync with it, and the page stays exactly where it is (same scroll position and tab title).
+    // "replace" (not "push") means the Back button leaves the event instead of stepping through tabs.
+    const url = tabId === 'overview' ? `/events/${id}` : `/events/${id}?tab=${tabId}`;
+    window.history.replaceState(null, '', url);
   }
 
-  function handleDelete() {
-    deleteEvent(id);
-    navigate('/');
+  async function handleDelete() {
+    setBusy(true);
+    try {
+      await deleteEvent(id);
+      router.push('/');
+    } catch {
+      setError('This event could not be deleted. Please try again.');
+      setBusy(false);
+    }
   }
 
   const days = daysUntil(event.date);
@@ -70,7 +115,7 @@ export default function EventDashboard() {
 
   return (
     <div className="dashboard">
-      <Link to="/" className="back-link">
+      <Link href="/" className="back-link">
         ← Back to My Events
       </Link>
 
@@ -87,7 +132,7 @@ export default function EventDashboard() {
           {event.description && <p className="event-banner-desc">{event.description}</p>}
         </div>
         <div className="event-banner-actions">
-          <Link to={`/events/${id}/edit`} className="btn btn-light btn-sm">
+          <Link href={`/events/${id}/edit`} className="btn btn-light btn-sm">
             ✏️ Edit details
           </Link>
           <ConfirmButton
@@ -117,12 +162,19 @@ export default function EventDashboard() {
         ))}
       </div>
 
+      {/* Error message if a change could not be saved */}
+      {error && (
+        <p className="alert alert-danger save-error" role="alert">
+          {error}
+        </p>
+      )}
+
       {/* ---------- Active tab content ---------- */}
       <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
         {activeTab === 'overview' && <OverviewTab event={event} onOpenTab={openTab} />}
-        {activeTab === 'budget' && <BudgetTab event={event} refresh={refresh} />}
-        {activeTab === 'guests' && <GuestsTab event={event} refresh={refresh} />}
-        {activeTab === 'tasks' && <TasksRisksTab event={event} refresh={refresh} />}
+        {activeTab === 'budget' && <BudgetTab event={event} save={save} busy={busy} />}
+        {activeTab === 'guests' && <GuestsTab event={event} save={save} busy={busy} />}
+        {activeTab === 'tasks' && <TasksRisksTab event={event} save={save} busy={busy} />}
       </div>
     </div>
   );

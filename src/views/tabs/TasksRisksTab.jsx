@@ -4,21 +4,25 @@
 //        sorted by due date. Unfinished tasks past their due date are labelled "Overdue".
 // RISKS: things that could go wrong, rated by likelihood and impact, each with a backup plan.
 //        Risks without a backup plan are highlighted. Risks can be edited or deleted.
+//
+// Changes go through `save` from the dashboard; `busy` is true while a change is saving.
+'use client';
+
 import { useState } from 'react';
-import ProgressBar from '../../components/ProgressBar.jsx';
-import ConfirmButton from '../../components/ConfirmButton.jsx';
-import { addItem, updateItem, removeItem } from '../../storage.js';
-import { formatDate, isOverdue, taskSummary, riskSummary, LEVELS } from '../../utils.js';
+import ProgressBar from '@/components/ProgressBar.jsx';
+import ConfirmButton from '@/components/ConfirmButton.jsx';
+import { addItem, updateItem, removeItem } from '@/lib/data.js';
+import { formatDate, isOverdue, taskSummary, riskSummary, LEVELS } from '@/lib/utils.js';
 
 // Colors for Low / Medium / High labels
 const LEVEL_CHIP = { Low: 'chip chip-success', Medium: 'chip chip-warning', High: 'chip chip-danger' };
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 
-export default function TasksRisksTab({ event, refresh }) {
+export default function TasksRisksTab({ event, save, busy }) {
   return (
     <div className="two-columns tasks-layout">
-      <TasksPanel event={event} refresh={refresh} />
-      <RisksPanel event={event} refresh={refresh} />
+      <TasksPanel event={event} save={save} busy={busy} />
+      <RisksPanel event={event} save={save} busy={busy} />
     </div>
   );
 }
@@ -26,7 +30,7 @@ export default function TasksRisksTab({ event, refresh }) {
 /* =====================================================================
    TASKS
    ===================================================================== */
-function TasksPanel({ event, refresh }) {
+function TasksPanel({ event, save, busy }) {
   const [form, setForm] = useState({ title: '', dueDate: '', priority: 'Medium' });
   const [error, setError] = useState('');
   const summary = taskSummary(event.tasks);
@@ -39,31 +43,33 @@ function TasksPanel({ event, refresh }) {
     return (PRIORITY_ORDER[a.priority] ?? 1) - (PRIORITY_ORDER[b.priority] ?? 1);
   });
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return; // ignore double clicks while saving
     if (!form.title.trim()) {
       setError('Please enter a task.');
       return;
     }
-    addItem(event.id, 'tasks', {
-      title: form.title.trim(),
-      dueDate: form.dueDate,
-      priority: form.priority,
-      done: false,
-    });
-    setForm({ title: '', dueDate: '', priority: 'Medium' });
-    setError('');
-    refresh();
+    const saved = await save(() =>
+      addItem(event.id, 'tasks', {
+        title: form.title.trim(),
+        dueDate: form.dueDate,
+        priority: form.priority,
+        done: false,
+      })
+    );
+    if (saved) {
+      setForm({ title: '', dueDate: '', priority: 'Medium' });
+      setError('');
+    }
   }
 
   function toggleDone(task) {
-    updateItem(event.id, 'tasks', task.id, { done: !task.done });
-    refresh();
+    save(() => updateItem(event.id, 'tasks', task.id, { done: !task.done }));
   }
 
   function handleDelete(taskId) {
-    removeItem(event.id, 'tasks', taskId);
-    refresh();
+    save(() => removeItem(event.id, 'tasks', taskId));
   }
 
   return (
@@ -120,7 +126,7 @@ function TasksPanel({ event, refresh }) {
             </select>
           </div>
         </div>
-        <button type="submit" className="btn btn-primary btn-block">
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           + Add task
         </button>
       </form>
@@ -138,7 +144,12 @@ function TasksPanel({ event, refresh }) {
             return (
               <li key={task.id} className={`task ${task.done ? 'task-done' : ''} ${overdue ? 'task-overdue' : ''}`}>
                 <label className="task-check">
-                  <input type="checkbox" checked={task.done} onChange={() => toggleDone(task)} />
+                  <input
+                    type="checkbox"
+                    checked={task.done}
+                    onChange={() => toggleDone(task)}
+                    disabled={busy}
+                  />
                   <span className="task-title">{task.title}</span>
                 </label>
                 <div className="task-meta">
@@ -176,25 +187,24 @@ const LEVEL_SCORE = { Low: 0, Medium: 1, High: 2 };
 const riskScore = (r) => (LEVEL_SCORE[r.likelihood] ?? 1) + (LEVEL_SCORE[r.impact] ?? 1);
 const hasPlan = (r) => Boolean((r.backupPlan || '').trim());
 
-function RisksPanel({ event, refresh }) {
+function RisksPanel({ event, save, busy }) {
   const [editingId, setEditingId] = useState(null); // which risk is being edited (null = none)
   const summary = riskSummary(event.risks);
   const risks = [...event.risks].sort((a, b) => riskScore(b) - riskScore(a));
 
+  // Both return true if saving worked, so RiskForm knows whether to clear/close
   function handleAdd(values) {
-    addItem(event.id, 'risks', values);
-    refresh();
+    return save(() => addItem(event.id, 'risks', values));
   }
 
-  function handleSave(riskId, values) {
-    updateItem(event.id, 'risks', riskId, values);
-    setEditingId(null);
-    refresh();
+  async function handleSave(riskId, values) {
+    const saved = await save(() => updateItem(event.id, 'risks', riskId, values));
+    if (saved) setEditingId(null);
+    return saved;
   }
 
   function handleDelete(riskId) {
-    removeItem(event.id, 'risks', riskId);
-    refresh();
+    save(() => removeItem(event.id, 'risks', riskId));
   }
 
   return (
@@ -206,7 +216,7 @@ function RisksPanel({ event, refresh }) {
         </span>
       </div>
 
-      <RiskForm idPrefix="new-risk" submitLabel="+ Add risk" onSubmit={handleAdd} clearAfterSubmit />
+      <RiskForm idPrefix="new-risk" submitLabel="+ Add risk" onSubmit={handleAdd} busy={busy} clearAfterSubmit />
 
       {risks.length === 0 ? (
         <div className="empty-inline">
@@ -224,6 +234,7 @@ function RisksPanel({ event, refresh }) {
                   submitLabel="Save"
                   onSubmit={(values) => handleSave(risk.id, values)}
                   onCancel={() => setEditingId(null)}
+                  busy={busy}
                 />
               </li>
             ) : (
@@ -258,7 +269,7 @@ function RisksPanel({ event, refresh }) {
 }
 
 // One form used for both adding a risk and editing one.
-function RiskForm({ idPrefix, initial = EMPTY_RISK, submitLabel, onSubmit, onCancel, clearAfterSubmit }) {
+function RiskForm({ idPrefix, initial = EMPTY_RISK, submitLabel, onSubmit, onCancel, busy, clearAfterSubmit }) {
   const [form, setForm] = useState({
     description: initial.description || '',
     likelihood: initial.likelihood || 'Medium',
@@ -267,15 +278,20 @@ function RiskForm({ idPrefix, initial = EMPTY_RISK, submitLabel, onSubmit, onCan
   });
   const [error, setError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return; // ignore double clicks while saving
     if (!form.description.trim()) {
       setError('Please describe the risk.');
       return;
     }
-    onSubmit({ ...form, description: form.description.trim(), backupPlan: form.backupPlan.trim() });
-    if (clearAfterSubmit) setForm(EMPTY_RISK);
-    setError('');
+    const saved = await onSubmit({
+      ...form,
+      description: form.description.trim(),
+      backupPlan: form.backupPlan.trim(),
+    });
+    if (saved && clearAfterSubmit) setForm(EMPTY_RISK);
+    if (saved) setError('');
   }
 
   const set = (name) => (e) => {
@@ -336,7 +352,7 @@ function RiskForm({ idPrefix, initial = EMPTY_RISK, submitLabel, onSubmit, onCan
             Cancel
           </button>
         )}
-        <button type="submit" className={`btn btn-primary ${onCancel ? '' : 'btn-block'}`}>
+        <button type="submit" className={`btn btn-primary ${onCancel ? '' : 'btn-block'}`} disabled={busy}>
           {submitLabel}
         </button>
       </div>

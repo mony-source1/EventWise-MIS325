@@ -2,7 +2,10 @@
 //  - Four summary cards (Budget, Guests, Tasks, Risks). Clicking a card opens that tab.
 //  - "Needs attention": simple warnings, e.g. over budget or overdue tasks.
 //  - "Coming up": the next unfinished tasks, soonest first.
-import ProgressBar from '../../components/ProgressBar.jsx';
+// This tab only shows data, so it doesn't save anything.
+'use client';
+
+import ProgressBar from '@/components/ProgressBar.jsx';
 import {
   formatMoney,
   formatDate,
@@ -11,7 +14,7 @@ import {
   taskSummary,
   riskSummary,
   isOverdue,
-} from '../../utils.js';
+} from '@/lib/utils.js';
 
 export default function OverviewTab({ event, onOpenTab }) {
   const budget = budgetSummary(event);

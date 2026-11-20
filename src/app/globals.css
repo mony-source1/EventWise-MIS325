@@ -1428,6 +1428,11 @@ a {
   transform: none;
 }
 
+/* Error shown under the tab bar if a change could not be saved */
+.save-error {
+  margin: -8px 0 16px;
+}
+
 /* ---------- Loading state ---------- */
 .loading {
   display: flex;

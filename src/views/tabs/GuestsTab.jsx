@@ -3,10 +3,13 @@
 //  - "Add guest" form
 //  - Filter buttons: All / Yes / Maybe / No / Pending
 //  - Guest table with an RSVP dropdown on each row, plus Delete
+// Changes go through `save` from the dashboard; `busy` is true while a change is saving.
+'use client';
+
 import { useState } from 'react';
-import ConfirmButton from '../../components/ConfirmButton.jsx';
-import { addItem, updateItem, removeItem } from '../../storage.js';
-import { guestSummary, RSVP_OPTIONS } from '../../utils.js';
+import ConfirmButton from '@/components/ConfirmButton.jsx';
+import { addItem, updateItem, removeItem } from '@/lib/data.js';
+import { guestSummary, RSVP_OPTIONS } from '@/lib/utils.js';
 
 const FILTERS = ['All', 'Yes', 'Maybe', 'No', 'Pending'];
 const EMPTY_FORM = { name: '', email: '', phone: '', partySize: '1', rsvp: 'Pending' };
@@ -14,7 +17,7 @@ const EMPTY_FORM = { name: '', email: '', phone: '', partySize: '1', rsvp: 'Pend
 // A very simple email check: something@something.something
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function GuestsTab({ event, refresh }) {
+export default function GuestsTab({ event, save, busy }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [filter, setFilter] = useState('All');
@@ -30,8 +33,9 @@ export default function GuestsTab({ event, refresh }) {
     if (errors[name]) setErrors({ ...errors, [name]: undefined });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return; // ignore double clicks while saving
     const found = {};
     if (!form.name.trim()) found.name = "Please enter the guest's name.";
     if (form.email.trim() && !EMAIL_PATTERN.test(form.email.trim())) {
@@ -44,25 +48,24 @@ export default function GuestsTab({ event, refresh }) {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    addItem(event.id, 'guests', {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      partySize: size,
-      rsvp: form.rsvp,
-    });
-    setForm(EMPTY_FORM);
-    refresh();
+    const saved = await save(() =>
+      addItem(event.id, 'guests', {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        partySize: size,
+        rsvp: form.rsvp,
+      })
+    );
+    if (saved) setForm(EMPTY_FORM);
   }
 
   function changeRsvp(guestId, rsvp) {
-    updateItem(event.id, 'guests', guestId, { rsvp });
-    refresh();
+    save(() => updateItem(event.id, 'guests', guestId, { rsvp }));
   }
 
   function handleDelete(guestId) {
-    removeItem(event.id, 'guests', guestId);
-    refresh();
+    save(() => removeItem(event.id, 'guests', guestId));
   }
 
   // Number of guests for each filter button, e.g. "Yes (3)"
@@ -174,7 +177,7 @@ export default function GuestsTab({ event, refresh }) {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block">
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             + Add guest
           </button>
         </form>

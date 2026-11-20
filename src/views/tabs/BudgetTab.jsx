@@ -3,10 +3,13 @@
 //  - "Add expense" form
 //  - Spending by category (simple bars, no chart library)
 //  - Expense table with Delete
+// Changes go through `save` from the dashboard; `busy` is true while a change is saving.
+'use client';
+
 import { useState } from 'react';
-import ProgressBar from '../../components/ProgressBar.jsx';
-import ConfirmButton from '../../components/ConfirmButton.jsx';
-import { addItem, removeItem } from '../../storage.js';
+import ProgressBar from '@/components/ProgressBar.jsx';
+import ConfirmButton from '@/components/ConfirmButton.jsx';
+import { addItem, removeItem } from '@/lib/data.js';
 import {
   formatMoney,
   formatDate,
@@ -14,7 +17,7 @@ import {
   budgetSummary,
   spendingByCategory,
   EXPENSE_CATEGORIES,
-} from '../../utils.js';
+} from '@/lib/utils.js';
 
 // One color per category, used for the chips and the category bars
 const CATEGORY_COLORS = {
@@ -28,7 +31,7 @@ const CATEGORY_COLORS = {
 
 const emptyForm = () => ({ description: '', category: 'Venue', amount: '', date: todayISO() });
 
-export default function BudgetTab({ event, refresh }) {
+export default function BudgetTab({ event, save, busy }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
 
@@ -43,8 +46,9 @@ export default function BudgetTab({ event, refresh }) {
     if (errors[name]) setErrors({ ...errors, [name]: undefined });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return; // ignore double clicks while saving
     const found = {};
     if (!form.description.trim()) found.description = 'Please describe the expense.';
     if (form.amount === '' || Number.isNaN(Number(form.amount)) || Number(form.amount) <= 0) {
@@ -53,19 +57,19 @@ export default function BudgetTab({ event, refresh }) {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    addItem(event.id, 'expenses', {
-      description: form.description.trim(),
-      category: form.category,
-      amount: Math.round(Number(form.amount) * 100) / 100, // keep 2 decimal places
-      date: form.date,
-    });
-    setForm(emptyForm()); // clear the form for the next expense
-    refresh();
+    const saved = await save(() =>
+      addItem(event.id, 'expenses', {
+        description: form.description.trim(),
+        category: form.category,
+        amount: Math.round(Number(form.amount) * 100) / 100, // keep 2 decimal places
+        date: form.date,
+      })
+    );
+    if (saved) setForm(emptyForm()); // clear the form for the next expense
   }
 
   function handleDelete(expenseId) {
-    removeItem(event.id, 'expenses', expenseId);
-    refresh();
+    save(() => removeItem(event.id, 'expenses', expenseId));
   }
 
   return (
@@ -176,7 +180,7 @@ export default function BudgetTab({ event, refresh }) {
             <input id="exp-date" name="date" type="date" value={form.date} onChange={handleChange} />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block">
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             + Add expense
           </button>
         </form>
