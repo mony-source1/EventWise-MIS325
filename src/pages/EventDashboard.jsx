@@ -13,6 +13,7 @@ import { formatDate, formatMoney, countdownLabel, daysUntil } from '../utils.js'
 import ConfirmButton from '../components/ConfirmButton.jsx';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
+import GuestsTab from './tabs/GuestsTab.jsx';
 
 // The four tabs. `id` is used in the address, e.g. /events/123?tab=budget
 const TABS = [
@@ -117,7 +118,7 @@ export default function EventDashboard() {
       <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
         {activeTab === 'overview' && <OverviewTab event={event} onOpenTab={openTab} />}
         {activeTab === 'budget' && <BudgetTab event={event} refresh={refresh} />}
-        {activeTab === 'guests' && <TabPlaceholder name="Guests" step={6} />}
+        {activeTab === 'guests' && <GuestsTab event={event} refresh={refresh} />}
         {activeTab === 'tasks' && <TabPlaceholder name="Tasks & Risks" step={7} />}
       </div>
     </div>

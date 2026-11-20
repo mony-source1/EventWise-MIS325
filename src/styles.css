@@ -1031,6 +1031,120 @@ a {
   border-radius: 50%;
 }
 
+/* ---------- Guests tab ---------- */
+.stat-tile-warn {
+  border-top-color: var(--warning);
+}
+
+.guests-layout {
+  grid-template-columns: 340px 1fr; /* narrower form, wider guest list */
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-header .panel-title {
+  margin: 0;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background: var(--surface-muted);
+}
+
+.filter-active,
+.filter-active:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: #fff;
+}
+
+.filter-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.15);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.filter-active .filter-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.guest-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-soft), #ede9fe);
+  color: var(--primary-darker);
+  font-weight: 700;
+}
+
+.guest-contact {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+/* RSVP dropdown: colored by its current answer */
+.rsvp-select {
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsvp-Yes     { background: var(--success-soft); color: #166534; }
+.rsvp-Maybe   { background: var(--warning-soft); color: #92400e; }
+.rsvp-No      { background: var(--danger-soft);  color: #b91c1c; }
+.rsvp-Pending { background: var(--surface-muted); color: var(--text-muted); }
+
+.rsvp-select option {
+  background: #fff;
+  color: var(--text);
+}
+
 /* ---------- Data tables ---------- */
 .data-table {
   width: 100%;
@@ -1121,7 +1235,8 @@ a {
   }
 
   .overview-columns,
-  .two-columns {
+  .two-columns,
+  .guests-layout {
     grid-template-columns: 1fr;
   }
 }
