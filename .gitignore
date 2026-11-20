@@ -1,8 +1,11 @@
 # Installed packages (recreated by "npm install")
 node_modules/
 
-# Production build output (recreated by "npm run build")
+# Build output (recreated by "npm run build" / "npm run dev")
 dist/
+.next/
+out/
+next-env.d.ts
 
 # Vercel local settings
 .vercel/
