@@ -137,9 +137,9 @@ export function exportData() {
   return JSON.stringify(backup, null, 2);
 }
 
-// Reads a backup file's text and REPLACES all current data with it.
+// Checks a backup file's text WITHOUT saving it, and returns the events inside.
 // Throws an Error with a friendly message if the file isn't a valid EventWise backup.
-export function importData(jsonText) {
+export function parseBackup(jsonText) {
   let data;
   try {
     data = JSON.parse(jsonText);
@@ -149,7 +149,12 @@ export function importData(jsonText) {
   if (!data || data.app !== 'EventWise' || !Array.isArray(data.events)) {
     throw new Error('This file is not an EventWise backup.');
   }
-  const events = data.events.map(normalizeEvent);
+  return data.events.map(normalizeEvent);
+}
+
+// Reads a backup file's text and REPLACES all current data with it.
+export function importData(jsonText) {
+  const events = parseBackup(jsonText);
   saveEvents(events);
   return events;
 }

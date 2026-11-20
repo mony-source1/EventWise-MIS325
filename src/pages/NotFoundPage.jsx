@@ -1,7 +1,9 @@
 // NotFoundPage: shown when the address doesn't match any page.
 import { Link } from 'react-router-dom';
+import usePageTitle from '../usePageTitle.js';
 
 export default function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <div className="empty-state card">
       <span className="empty-icon" aria-hidden="true">🧭</span>

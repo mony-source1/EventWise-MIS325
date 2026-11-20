@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createEvent, getEvent, updateEvent } from '../storage.js';
+import usePageTitle from '../usePageTitle.js';
 
 const EMPTY_FORM = { name: '', date: '', location: '', budget: '', description: '' };
 
@@ -26,6 +27,7 @@ export default function EventFormPage() {
   const navigate = useNavigate();
   const isEditing = Boolean(id);
   const existing = isEditing ? getEvent(id) : null;
+  usePageTitle(isEditing ? 'Edit event' : 'New event');
 
   // Form values start empty (create) or filled with the event's details (edit)
   const [form, setForm] = useState(() =>

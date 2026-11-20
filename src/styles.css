@@ -1375,6 +1375,81 @@ a {
   white-space: nowrap;
 }
 
+/* ---------- Backup panel (Export / Import) ---------- */
+.backup-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.backup-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1 1 380px;
+}
+
+.backup-text .feature-icon {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.backup-text .panel-title {
+  margin-bottom: 4px;
+}
+
+.backup-text p {
+  margin: 0;
+  font-size: 0.93rem;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup-confirm {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+}
+
+.backup-message {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Skip link (keyboard users) ---------- */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-darker);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.main:focus {
+  outline: none;
+}
+
 /* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--border);

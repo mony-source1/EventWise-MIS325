@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import HeroIllustration from '../components/HeroIllustration.jsx';
 import EventCard from '../components/EventCard.jsx';
+import BackupPanel from '../components/BackupPanel.jsx';
 import { loadEvents, deleteEvent } from '../storage.js';
 import { daysUntil } from '../utils.js';
+import usePageTitle from '../usePageTitle.js';
 
 const FEATURES = [
   { icon: '📅', title: 'Events', text: 'Name, date, location and budget in one place.' },
@@ -24,6 +26,7 @@ function sortEvents(events) {
 }
 
 export default function HomePage() {
+  usePageTitle('My Events');
   // useState keeps the list of events on screen. We load it once from localStorage.
   const [events, setEvents] = useState(() => loadEvents());
 
@@ -90,6 +93,8 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      <BackupPanel eventCount={events.length} onImported={setEvents} />
     </>
   );
 }

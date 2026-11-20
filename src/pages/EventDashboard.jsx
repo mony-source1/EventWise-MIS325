@@ -11,6 +11,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getEvent, deleteEvent } from '../storage.js';
 import { formatDate, formatMoney, countdownLabel, daysUntil } from '../utils.js';
 import ConfirmButton from '../components/ConfirmButton.jsx';
+import usePageTitle from '../usePageTitle.js';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
 import GuestsTab from './tabs/GuestsTab.jsx';
@@ -39,6 +40,7 @@ export default function EventDashboard() {
   const refresh = () => setVersion((v) => v + 1);
 
   const event = getEvent(id);
+  usePageTitle(event ? event.name : 'Event not found');
 
   if (!event) {
     return (
