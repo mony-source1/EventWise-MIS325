@@ -1,33 +1,43 @@
-// BackupPanel: Export / Import buttons so users can save their data to a file and load it back.
+// BackupPanel: Export / Import / Reset demo data, shown at the bottom of My Events.
 //
-// Why this matters: EventWise saves data only in this browser (localStorage).
-// A backup file lets users keep a copy, or move their events to another computer.
+// Why this matters: right now EventWise saves data only in this browser (mock data in
+// localStorage). A backup file lets users keep a copy or move their events to another computer.
 //
-// Export: turns all events into JSON text and downloads it as a .json file.
-// Import: reads a .json file, checks it, asks for confirmation, then replaces all current events.
-import { useRef, useState } from 'react';
-import { exportData, parseBackup, saveEvents } from '../storage.js';
-import { todayISO } from '../utils.js';
+// Export:          turns all events into JSON text and downloads it as a .json file.
+// Import:          reads a .json file, checks it, asks for confirmation, then replaces all events.
+// Reset demo data: asks for confirmation, then puts the 3 sample events back.
+'use client';
 
-export default function BackupPanel({ eventCount, onImported }) {
+import { useRef, useState } from 'react';
+import { exportData, parseBackup, replaceAllEvents, resetDemoData } from '@/lib/data.js';
+import { todayISO } from '@/lib/utils.js';
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export default function BackupPanel({ eventCount, onDataReplaced }) {
   const fileInput = useRef(null); // the hidden <input type="file">
-  const [pending, setPending] = useState(null); // { events, fileName } waiting for confirmation
+  // What is waiting for the user to confirm:
+  //   null, { type: 'import', events, fileName } or { type: 'reset' }
+  const [confirm, setConfirm] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null); // { tone: 'success' | 'danger', text }
 
-  function handleExport() {
-    const text = exportData();
-    // Create a temporary download link for the text and click it
-    const blob = new Blob([text], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `eventwise-backup-${todayISO()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setMessage({
-      tone: 'success',
-      text: `Backup downloaded with ${eventCount} event${eventCount === 1 ? '' : 's'}.`,
-    });
+  async function handleExport() {
+    setMessage(null);
+    try {
+      const text = await exportData();
+      // Create a temporary download link for the text and click it
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `eventwise-backup-${todayISO()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setMessage({ tone: 'success', text: `Backup downloaded with ${plural(eventCount, 'event')}.` });
+    } catch {
+      setMessage({ tone: 'danger', text: 'The backup could not be created. Please try again.' });
+    }
   }
 
   // Runs after the user picks a file
@@ -39,20 +49,34 @@ export default function BackupPanel({ eventCount, onImported }) {
     try {
       const text = await file.text();
       const events = parseBackup(text); // check the file first, don't save yet
-      setPending({ events, fileName: file.name });
+      setConfirm({ type: 'import', events, fileName: file.name });
     } catch (err) {
       setMessage({ tone: 'danger', text: err.message });
     }
   }
 
-  function confirmImport() {
-    saveEvents(pending.events);
-    onImported(pending.events);
-    setMessage({
-      tone: 'success',
-      text: `Imported ${pending.events.length} event${pending.events.length === 1 ? '' : 's'} from ${pending.fileName}.`,
-    });
-    setPending(null);
+  // Runs when the user clicks "Yes" on either confirmation
+  async function handleConfirm() {
+    setBusy(true);
+    try {
+      if (confirm.type === 'import') {
+        const events = await replaceAllEvents(confirm.events);
+        onDataReplaced(events);
+        setMessage({
+          tone: 'success',
+          text: `Imported ${plural(events.length, 'event')} from ${confirm.fileName}.`,
+        });
+      } else {
+        const events = await resetDemoData();
+        onDataReplaced(events);
+        setMessage({ tone: 'success', text: `Demo data restored: ${plural(events.length, 'sample event')}.` });
+      }
+    } catch {
+      setMessage({ tone: 'danger', text: 'Something went wrong. Your events were not changed.' });
+    } finally {
+      setConfirm(null);
+      setBusy(false);
+    }
   }
 
   return (
@@ -62,24 +86,46 @@ export default function BackupPanel({ eventCount, onImported }) {
         <div>
           <h2 id="backup-title" className="panel-title">Back up your events</h2>
           <p className="muted">
-            Your events are saved in this browser only. Download a backup file to keep a copy, or
-            import one to restore your events on another computer.
+            Your events are saved in this browser only. Download a backup file to keep a copy,
+            import one to restore your events, or reset to the sample events for a fresh demo.
           </p>
         </div>
       </div>
 
-      {pending ? (
+      {confirm ? (
         <div className="alert alert-warning backup-confirm" role="alert">
           <span>
-            Replace your {eventCount} current event{eventCount === 1 ? '' : 's'} with{' '}
-            {pending.events.length} event{pending.events.length === 1 ? '' : 's'} from{' '}
-            <strong>{pending.fileName}</strong>? This cannot be undone.
+            {confirm.type === 'import' ? (
+              <>
+                Replace your {plural(eventCount, 'current event')} with{' '}
+                {plural(confirm.events.length, 'event')} from <strong>{confirm.fileName}</strong>?
+                This cannot be undone.
+              </>
+            ) : eventCount === 0 ? (
+              <>Load the 3 sample events?</>
+            ) : (
+              <>
+                Replace your {plural(eventCount, 'current event')} with the 3 sample events? Any
+                events you added or changed will be removed. This cannot be undone.
+              </>
+            )}
           </span>
           <span className="backup-actions">
-            <button type="button" className="btn btn-primary btn-sm" onClick={confirmImport}>
-              Yes, import
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleConfirm} disabled={busy}>
+              {busy
+                ? 'Working…'
+                : confirm.type === 'import'
+                  ? 'Yes, import'
+                  : eventCount === 0
+                    ? 'Yes, load them'
+                    : 'Yes, reset'}
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPending(null)}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setConfirm(null)}
+              disabled={busy}
+            >
               Cancel
             </button>
           </span>
@@ -97,6 +143,16 @@ export default function BackupPanel({ eventCount, onImported }) {
           </button>
           <button type="button" className="btn btn-secondary" onClick={() => fileInput.current.click()}>
             ⬆️ Import backup
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setMessage(null);
+              setConfirm({ type: 'reset' });
+            }}
+          >
+            🔄 Reset demo data
           </button>
           <input
             ref={fileInput}

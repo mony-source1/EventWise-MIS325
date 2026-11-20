@@ -9,6 +9,7 @@ import Link from 'next/link';
 import HeroIllustration from '@/components/HeroIllustration.jsx';
 import EventCard from '@/components/EventCard.jsx';
 import Loading from '@/components/Loading.jsx';
+import BackupPanel from '@/components/BackupPanel.jsx';
 import { getEvents, deleteEvent } from '@/lib/data.js';
 import { daysUntil } from '@/lib/utils.js';
 
@@ -117,7 +118,8 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* The Export / Import backup panel returns in step M6, together with "Reset demo data". */}
+      {/* Export / Import / Reset demo data (shown once the events have loaded) */}
+      {!loading && <BackupPanel eventCount={events.length} onDataReplaced={setEvents} />}
     </>
   );
 }
