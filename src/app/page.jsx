@@ -1,11 +1,18 @@
 // Home page ("/").
-// M1 (temporary): a simple check that Next.js runs. Step M4 replaces it with "My Events".
+// M2 (temporary): shows that the shared layout and styles work. Step M4 replaces it with "My Events".
+// The " · EventWise" title ending from layout.jsx only applies to pages in subfolders,
+// so the home page writes its full title itself.
+export const metadata = { title: { absolute: 'My Events · EventWise' } };
+
 export default function Home() {
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '48px 16px', textAlign: 'center' }}>
-      <h1>EventWise</h1>
-      <p>Next.js is running. The migration from React + Vite is in progress.</p>
-      <p>Made for MIS325</p>
-    </main>
+    <div className="empty-state card">
+      <span className="empty-icon" aria-hidden="true">🛠️</span>
+      <h1>Moving to Next.js</h1>
+      <p>
+        The header, footer and styles are now running on Next.js. The My Events page returns in
+        step M4 of the migration plan.
+      </p>
+    </div>
   );
 }
