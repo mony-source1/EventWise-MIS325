@@ -95,7 +95,11 @@ export default function BackupPanel({ eventCount, onDataReplaced }) {
       {confirm ? (
         <div className="alert alert-warning backup-confirm" role="alert">
           <span>
-            {confirm.type === 'import' ? (
+            {confirm.type === 'import' && eventCount === 0 ? (
+              <>
+                Import {plural(confirm.events.length, 'event')} from <strong>{confirm.fileName}</strong>?
+              </>
+            ) : confirm.type === 'import' ? (
               <>
                 Replace your {plural(eventCount, 'current event')} with{' '}
                 {plural(confirm.events.length, 'event')} from <strong>{confirm.fileName}</strong>?
