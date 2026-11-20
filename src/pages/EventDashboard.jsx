@@ -14,6 +14,7 @@ import ConfirmButton from '../components/ConfirmButton.jsx';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
 import GuestsTab from './tabs/GuestsTab.jsx';
+import TasksRisksTab from './tabs/TasksRisksTab.jsx';
 
 // The four tabs. `id` is used in the address, e.g. /events/123?tab=budget
 const TABS = [
@@ -119,19 +120,8 @@ export default function EventDashboard() {
         {activeTab === 'overview' && <OverviewTab event={event} onOpenTab={openTab} />}
         {activeTab === 'budget' && <BudgetTab event={event} refresh={refresh} />}
         {activeTab === 'guests' && <GuestsTab event={event} refresh={refresh} />}
-        {activeTab === 'tasks' && <TabPlaceholder name="Tasks & Risks" step={7} />}
+        {activeTab === 'tasks' && <TasksRisksTab event={event} refresh={refresh} />}
       </div>
-    </div>
-  );
-}
-
-// TEMPORARY: shown for tabs that are built in later steps. Removed in Step 7.
-function TabPlaceholder({ name, step }) {
-  return (
-    <div className="empty-state card">
-      <span className="empty-icon" aria-hidden="true">🛠️</span>
-      <h2>{name}</h2>
-      <p>This tab will be built in Step {step} of the development plan.</p>
     </div>
   );
 }

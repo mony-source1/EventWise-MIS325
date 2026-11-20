@@ -1145,6 +1145,184 @@ a {
   color: var(--text);
 }
 
+/* ---------- Tasks & Risks tab ---------- */
+.tasks-layout {
+  align-items: start;
+}
+
+.inline-form {
+  margin: 18px 0;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.inline-form .field:last-of-type {
+  margin-bottom: 14px;
+}
+
+.inline-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.task-list,
+.risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: background 0.15s;
+}
+
+.task:hover {
+  background: #fafbfd;
+}
+
+.task-overdue {
+  border-left: 4px solid var(--danger);
+}
+
+.task-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 160px;
+  cursor: pointer;
+}
+
+.task-check input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--success);
+  cursor: pointer;
+}
+
+.task-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.task-done .task-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.task-done {
+  background: #fafbfc;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  background: var(--danger-soft);
+  color: #b91c1c;
+}
+
+.risk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.risk-no-plan {
+  border-color: #fcd34d;
+  background: #fffcf2;
+}
+
+.risk-editing {
+  padding: 0;
+  border: 0;
+}
+
+.risk-editing .inline-form {
+  margin: 0;
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.risk-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.risk-title {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.risk-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.risk-plan {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+
+.risk-plan-missing {
+  background: var(--warning-soft);
+  color: #92400e;
+  font-weight: 600;
+}
+
+.risk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---------- Data tables ---------- */
 .data-table {
   width: 100%;

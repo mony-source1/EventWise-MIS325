@@ -7,12 +7,13 @@ export default function ConfirmButton({
   label = 'Delete',
   question = 'Delete?',
   className = 'btn btn-danger btn-sm',
+  ariaLabel, // optional: a spoken label when the button only shows an icon (e.g. "✕")
 }) {
   const [asking, setAsking] = useState(false);
 
   if (!asking) {
     return (
-      <button type="button" className={className} onClick={() => setAsking(true)}>
+      <button type="button" className={className} aria-label={ariaLabel} onClick={() => setAsking(true)}>
         {label}
       </button>
     );
