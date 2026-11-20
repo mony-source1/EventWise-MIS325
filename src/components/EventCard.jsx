@@ -1,7 +1,7 @@
 // EventCard: one event in the "My Events" grid.
 // Shows a calendar-style date badge, the name, location, countdown and quick stats,
 // plus Open / Edit / Delete buttons.
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import ProgressBar from './ProgressBar.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
 import {
@@ -12,7 +12,7 @@ import {
   budgetSummary,
   guestSummary,
   taskSummary,
-} from '../utils.js';
+} from '@/lib/utils.js';
 
 export default function EventCard({ event, onDelete }) {
   const date = parseDate(event.date);
@@ -39,7 +39,7 @@ export default function EventCard({ event, onDelete }) {
         )}
         <div className="event-card-title">
           <h3>
-            <Link to={`/events/${event.id}`}>{event.name}</Link>
+            <Link href={`/events/${event.id}`}>{event.name}</Link>
           </h3>
           <p className="muted">📍 {event.location}</p>
         </div>
@@ -69,10 +69,10 @@ export default function EventCard({ event, onDelete }) {
       </div>
 
       <div className="event-card-actions">
-        <Link to={`/events/${event.id}`} className="btn btn-primary btn-sm">
+        <Link href={`/events/${event.id}`} className="btn btn-primary btn-sm">
           Open
         </Link>
-        <Link to={`/events/${event.id}/edit`} className="btn btn-secondary btn-sm">
+        <Link href={`/events/${event.id}/edit`} className="btn btn-secondary btn-sm">
           Edit
         </Link>
         <ConfirmButton onConfirm={() => onDelete(event.id)} question="Delete event?" />

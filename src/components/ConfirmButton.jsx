@@ -1,5 +1,7 @@
 // ConfirmButton: a "Delete" button that asks "Are you sure?" before doing anything.
 // First click shows Yes / Cancel. Only "Yes" runs onConfirm.
+'use client'; // uses useState, so it must run in the browser
+
 import { useState } from 'react';
 
 export default function ConfirmButton({

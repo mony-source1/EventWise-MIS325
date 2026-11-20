@@ -1,13 +1,16 @@
 // HomePage ("My Events"): the first page users see.
 // Shows the welcome banner and a grid of event cards (or a friendly empty state).
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import HeroIllustration from '../components/HeroIllustration.jsx';
-import EventCard from '../components/EventCard.jsx';
-import BackupPanel from '../components/BackupPanel.jsx';
-import { loadEvents, deleteEvent } from '../storage.js';
-import { daysUntil } from '../utils.js';
-import usePageTitle from '../usePageTitle.js';
+//
+// "use client": this page runs in the browser, because it loads data and reacts to clicks.
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import HeroIllustration from '@/components/HeroIllustration.jsx';
+import EventCard from '@/components/EventCard.jsx';
+import Loading from '@/components/Loading.jsx';
+import { getEvents, deleteEvent } from '@/lib/data.js';
+import { daysUntil } from '@/lib/utils.js';
 
 const FEATURES = [
   { icon: '📅', title: 'Events', text: 'Name, date, location and budget in one place.' },
@@ -26,16 +29,28 @@ function sortEvents(events) {
 }
 
 export default function HomePage() {
-  usePageTitle('My Events');
-  // useState keeps the list of events on screen. We load it once from localStorage.
-  const [events, setEvents] = useState(() => loadEvents());
+  // events is null while loading, then the list of events
+  const [events, setEvents] = useState(null);
+  const [error, setError] = useState('');
 
-  function handleDelete(eventId) {
-    setEvents(deleteEvent(eventId)); // delete from storage, then show the updated list
+  // Load the events once, when the page first appears
+  useEffect(() => {
+    getEvents()
+      .then(setEvents)
+      .catch(() => setError('Your events could not be loaded. Please refresh the page.'));
+  }, []);
+
+  async function handleDelete(eventId) {
+    try {
+      await deleteEvent(eventId); // wait until it is deleted...
+      setEvents((current) => current.filter((e) => e.id !== eventId)); // ...then remove its card
+    } catch {
+      setError('That event could not be deleted. Please try again.');
+    }
   }
 
-  const sorted = sortEvents(events);
-  const hasEvents = events.length > 0;
+  const loading = events === null;
+  const hasEvents = !loading && events.length > 0;
 
   return (
     <>
@@ -48,7 +63,7 @@ export default function HomePage() {
               ? `You have ${events.length} event${events.length === 1 ? '' : 's'} in progress. Pick one to keep planning, or start something new.`
               : 'EventWise keeps your budget, guest list, tasks and backup plans together, so small and medium-sized events stay organized from start to finish.'}
           </p>
-          <Link to="/events/new" className="btn btn-primary">
+          <Link href="/events/new" className="btn btn-primary">
             + Create an event
           </Link>
         </div>
@@ -56,7 +71,7 @@ export default function HomePage() {
       </section>
 
       {/* Feature highlights are only shown to new users with no events yet */}
-      {!hasEvents && (
+      {!loading && !hasEvents && (
         <section className="feature-grid" aria-label="What EventWise can do">
           {FEATURES.map((f) => (
             <div key={f.title} className="feature card">
@@ -76,9 +91,17 @@ export default function HomePage() {
           {hasEvents && <span className="muted">{events.length} total</span>}
         </div>
 
-        {hasEvents ? (
+        {error && (
+          <p className="alert alert-danger" role="alert">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          !error && <Loading label="Loading your events…" />
+        ) : hasEvents ? (
           <div className="event-grid">
-            {sorted.map((event) => (
+            {sortEvents(events).map((event) => (
               <EventCard key={event.id} event={event} onDelete={handleDelete} />
             ))}
           </div>
@@ -87,14 +110,14 @@ export default function HomePage() {
             <span className="empty-icon" aria-hidden="true">🎉</span>
             <h3>No events yet</h3>
             <p>Create your first event to start planning your budget, guests and tasks.</p>
-            <Link to="/events/new" className="btn btn-primary">
+            <Link href="/events/new" className="btn btn-primary">
               Create your first event
             </Link>
           </div>
         )}
       </section>
 
-      <BackupPanel eventCount={events.length} onImported={setEvents} />
+      {/* The Export / Import backup panel returns in step M6, together with "Reset demo data". */}
     </>
   );
 }

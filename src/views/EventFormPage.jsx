@@ -1,10 +1,14 @@
 // EventFormPage: one form used for BOTH creating a new event and editing an existing one.
 // - /events/new        -> empty form, "Create event"
-// - /events/:id/edit   -> form filled with the event's details, "Save changes"
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { createEvent, getEvent, updateEvent } from '../storage.js';
-import usePageTitle from '../usePageTitle.js';
+// - /events/[id]/edit  -> form filled with the event's details, "Save changes"
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { createEvent, getEvent, updateEvent } from '@/lib/data.js';
+import Loading from '@/components/Loading.jsx';
+import MessageCard from '@/components/MessageCard.jsx';
 
 const EMPTY_FORM = { name: '', date: '', location: '', budget: '', description: '' };
 
@@ -26,16 +30,46 @@ function validate(form) {
 // changes (e.g. going from "Edit event" straight to "+ New Event" in the header).
 // Without it, React would reuse the old form and keep the previous event's details.
 export default function EventFormPage() {
-  const { id } = useParams();
-  return <EventForm key={id || 'new'} />;
+  const { id } = useParams(); // the event id from the address (only in edit mode)
+  return <EventFormLoader key={id || 'new'} id={id} />;
 }
 
-function EventForm() {
-  const { id } = useParams(); // the event id from the address (only in edit mode)
-  const navigate = useNavigate();
+// In edit mode, loads the event first (showing "Loading…"), then shows the filled-in form.
+// In create mode, shows the empty form straight away.
+function EventFormLoader({ id }) {
   const isEditing = Boolean(id);
-  const existing = isEditing ? getEvent(id) : null;
-  usePageTitle(isEditing ? 'Edit event' : 'New event');
+  // undefined = still loading, null = not found, object = the event
+  const [existing, setExisting] = useState(isEditing ? undefined : null);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    if (!isEditing) return;
+    getEvent(id)
+      .then(setExisting)
+      .catch(() => setLoadError(true));
+  }, [id, isEditing]);
+
+  if (loadError) {
+    return (
+      <MessageCard icon="⚠️" title="Something went wrong">
+        This event could not be loaded. Please refresh the page.
+      </MessageCard>
+    );
+  }
+  if (isEditing && existing === undefined) return <Loading label="Loading event…" />;
+  if (isEditing && existing === null) {
+    return (
+      <MessageCard icon="🔍" title="Event not found">
+        This event may have been deleted.
+      </MessageCard>
+    );
+  }
+  return <EventForm id={id} existing={existing} />;
+}
+
+function EventForm({ id, existing }) {
+  const router = useRouter(); // used to move to another page after saving
+  const isEditing = Boolean(id);
 
   // Form values start empty (create) or filled with the event's details (edit)
   const [form, setForm] = useState(() =>
@@ -50,20 +84,8 @@ function EventForm() {
       : EMPTY_FORM
   );
   const [errors, setErrors] = useState({});
-
-  // Editing an event that doesn't exist (e.g. it was deleted)
-  if (isEditing && !existing) {
-    return (
-      <div className="empty-state card">
-        <span className="empty-icon" aria-hidden="true">🔍</span>
-        <h1>Event not found</h1>
-        <p>This event may have been deleted.</p>
-        <Link to="/" className="btn btn-primary">
-          Back to My Events
-        </Link>
-      </div>
-    );
-  }
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   // Runs on every keystroke: updates the one field that changed
   function handleChange(e) {
@@ -72,8 +94,9 @@ function EventForm() {
     if (errors[name]) setErrors({ ...errors, [name]: undefined }); // clear that field's error
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault(); // stop the browser from reloading the page
+    if (saving) return; // ignore double clicks while saving
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -90,12 +113,19 @@ function EventForm() {
       description: form.description.trim(),
     };
 
-    if (isEditing) {
-      updateEvent(id, details);
-      navigate(`/events/${id}`);
-    } else {
-      const { event } = createEvent(details);
-      navigate(`/events/${event.id}`);
+    setSaving(true);
+    setSaveError('');
+    try {
+      if (isEditing) {
+        await updateEvent(id, details);
+        router.push(`/events/${id}`);
+      } else {
+        const event = await createEvent(details);
+        router.push(`/events/${event.id}`);
+      }
+    } catch {
+      setSaveError('Your event could not be saved. Please try again.');
+      setSaving(false);
     }
   }
 
@@ -125,7 +155,7 @@ function EventForm() {
 
   return (
     <div className="form-page">
-      <Link to={isEditing ? `/events/${id}` : '/'} className="back-link">
+      <Link href={isEditing ? `/events/${id}` : '/'} className="back-link">
         ← {isEditing ? 'Back to event' : 'Back to My Events'}
       </Link>
 
@@ -184,12 +214,18 @@ function EventForm() {
           'Optional - a short note about the event.'
         )}
 
+        {saveError && (
+          <p className="alert alert-danger" role="alert">
+            {saveError}
+          </p>
+        )}
+
         <div className="form-actions">
-          <Link to={isEditing ? `/events/${id}` : '/'} className="btn btn-secondary">
+          <Link href={isEditing ? `/events/${id}` : '/'} className="btn btn-secondary">
             Cancel
           </Link>
-          <button type="submit" className="btn btn-primary">
-            {isEditing ? 'Save changes' : 'Create event'}
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? 'Saving…' : isEditing ? 'Save changes' : 'Create event'}
           </button>
         </div>
       </form>
