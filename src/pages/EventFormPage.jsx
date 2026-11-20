@@ -22,7 +22,15 @@ function validate(form) {
   return errors;
 }
 
+// The page itself. `key` makes React start a brand-new, empty form whenever the address
+// changes (e.g. going from "Edit event" straight to "+ New Event" in the header).
+// Without it, React would reuse the old form and keep the previous event's details.
 export default function EventFormPage() {
+  const { id } = useParams();
+  return <EventForm key={id || 'new'} />;
+}
+
+function EventForm() {
   const { id } = useParams(); // the event id from the address (only in edit mode)
   const navigate = useNavigate();
   const isEditing = Boolean(id);
