@@ -2,7 +2,9 @@
 
 **Course:** MIS 325, Washington State University — Final Project
 **App:** EventWise, an event planning assistant for small and medium-sized events
-**Status:** Plan only — waiting for approval before any code is written
+**Status:** Approved and built. Steps 1–10 are complete; Step 11 (Vercel deployment) is next.
+
+**Decisions confirmed:** localStorage storage, React + Vite + plain CSS, Export/Import backup included, all planned pages and features kept. (React Router 7 was used instead of 6 because version 6 had security warnings.)
 
 ---
 
