@@ -2,9 +2,11 @@
 
 **Course:** MIS 325, Washington State University — Final Project
 **App:** EventWise, an event planning assistant for small and medium-sized events
-**Status:** Approved and built. Steps 1–10 are complete; Step 11 (Vercel deployment) is next.
+**Status:** Steps 1–10 are complete. Following the professor's recommendation, the app was then **moved to Next.js with mock data** (see `MIGRATION_PLAN.md`, steps M1–M8, all complete). Step 11 is now: connect **Supabase** and deploy to **Vercel** after Thanksgiving.
 
 **Decisions confirmed:** localStorage storage, React + Vite + plain CSS, Export/Import backup included, all planned pages and features kept. (React Router 7 was used instead of 6 because version 6 had security warnings.)
+
+> **Note:** This document describes the original React + Vite version, which is saved as the Git tag `vite-version`. The pages, features, data model and design below all still apply. The technology table and project structure have changed. For the current versions of those, see `README.md`.
 
 ---
 

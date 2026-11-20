@@ -1,6 +1,6 @@
 # EventWise — Migration Plan: React + Vite → Next.js
 
-**Status:** Approved. In progress on branch `nextjs-migration`.
+**Status:** ✅ Complete. Steps M1–M8 are done on branch `nextjs-migration`. Merging into `main` waits for approval.
 **Original version:** saved as Git tag `vite-version` (Steps 1–10 of PLAN.md).
 **Reason:** the MIS 325 professor recommends building locally with **Next.js and mock data**, then connecting **Supabase** and **Vercel** after Thanksgiving.
 
@@ -70,6 +70,19 @@ The page components themselves move from `src/pages/` to `src/views/`, because N
 | M8 | Update the README and PLAN.md; merge into `main` only after approval | Ready for after Thanksgiving |
 
 Each step is tested and then waits for approval before the next one.
+
+## Results
+
+| # | Done | Notes |
+|---|---|---|
+| M1 | ✅ | Next.js 16 + React 19; `src/pages` renamed to `src/views` (Next.js reserves `pages/`) |
+| M2 | ✅ | Styles unchanged; home page writes its full title (the title template only applies to subfolders) |
+| M3 | ✅ | 3 sample events with dates counted from today; 20 data checks pass |
+| M4 | ✅ | Loading, "not found" and error states added; the Step 9 "+ New Event" fix still works |
+| M5 | ✅ | One `save()` helper for all tab changes; tabs switch with `history.replaceState`, so the tab title and scroll position stay put |
+| M6 | ✅ | Reset demo data added; old Vite backups still import |
+| M7 | ✅ | Full retest on the production build matches Step 9; fixed the Import wording when there are no events |
+| M8 | ✅ | README, PLAN.md and this file updated |
 
 ## Connecting Supabase later (after Thanksgiving)
 
