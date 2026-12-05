@@ -20,15 +20,18 @@ import {
   EXPENSE_CATEGORIES,
 } from '@/lib/utils.js';
 
-// One color per category, used for the chips and the category bars
+// One quiet color per category (champagne, sage, blush, muted teal, taupe, stone),
+// used for the dots, the category bars and the chip tints. The category NAME is always
+// shown next to the color, so nothing depends on color alone.
 const CATEGORY_COLORS = {
-  Venue: '#14b8a6',
-  'Food & Drink': '#fb923c',
-  Decorations: '#a78bfa',
-  Entertainment: '#f472b6',
-  Supplies: '#60a5fa',
-  Other: '#94a3b8',
+  Venue: '#c9ae7c',
+  'Food & Drink': '#a9b49a',
+  Decorations: '#d4b2a7',
+  Entertainment: '#6f9890',
+  Supplies: '#b3a594',
+  Other: '#9e9a93',
 };
+const DEFAULT_CATEGORY_COLOR = '#9e9a93';
 
 const emptyForm = () => ({ description: '', category: 'Venue', amount: '', date: todayISO() });
 
@@ -199,7 +202,7 @@ export default function BudgetTab({ event, save, busy }) {
                   <li key={category}>
                     <div className="stat-row">
                       <span className="category-name">
-                        <span className="dot" style={{ background: CATEGORY_COLORS[category] || '#94a3b8' }} />
+                        <span className="dot" style={{ background: CATEGORY_COLORS[category] || DEFAULT_CATEGORY_COLOR }} />
                         {category}
                       </span>
                       <span>
@@ -209,7 +212,7 @@ export default function BudgetTab({ event, save, busy }) {
                     <div className="progress">
                       <div
                         className="progress-fill"
-                        style={{ width: `${share}%`, background: CATEGORY_COLORS[category] || '#94a3b8' }}
+                        style={{ width: `${share}%`, background: CATEGORY_COLORS[category] || DEFAULT_CATEGORY_COLOR }}
                       />
                     </div>
                   </li>
@@ -248,8 +251,8 @@ export default function BudgetTab({ event, save, busy }) {
                     <span
                       className="chip"
                       style={{
-                        background: `${CATEGORY_COLORS[exp.category] || '#94a3b8'}22`,
-                        color: '#334155',
+                        background: `${CATEGORY_COLORS[exp.category] || DEFAULT_CATEGORY_COLOR}2e`,
+                        color: 'var(--text)',
                       }}
                     >
                       {exp.category}

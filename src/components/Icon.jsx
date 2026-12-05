@@ -147,7 +147,34 @@ const PATHS = {
     </>
   ),
   cloud: <path d="M7.2 18.5h9.6a4 4 0 0 0 .6-7.95 5.5 5.5 0 0 0-10.65 1.4A3.3 3.3 0 0 0 7.2 18.5z" />,
+  question: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.6a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 16.9h.01" />
+    </>
+  ),
+  'x-circle': (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5.2M12 7.8h.01" />
+    </>
+  ),
 };
+
+// One symbol per RSVP answer, so the answer is never shown by color alone.
+export const RSVP_ICONS = { Yes: 'check', Maybe: 'question', No: 'x-circle', Pending: 'clock' };
 
 export default function Icon({ name, label, className = '', strokeWidth = 1.6, size = '1em' }) {
   const shape = PATHS[name];

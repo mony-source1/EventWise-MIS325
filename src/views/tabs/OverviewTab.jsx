@@ -6,7 +6,7 @@
 'use client';
 
 import ProgressBar from '@/components/ProgressBar.jsx';
-import Icon from '@/components/Icon.jsx';
+import Icon, { RSVP_ICONS } from '@/components/Icon.jsx';
 import {
   formatMoney,
   formatDate,
@@ -74,10 +74,10 @@ export default function OverviewTab({ event, onOpenTab }) {
             <span className="summary-small"> attending</span>
           </p>
           <div className="rsvp-pills">
-            <span className="chip chip-success">Yes {guests.Yes}</span>
-            <span className="chip chip-warning">Maybe {guests.Maybe}</span>
-            <span className="chip chip-danger">No {guests.No}</span>
-            <span className="chip chip-muted">Pending {guests.Pending}</span>
+            <span className="chip chip-success"><Icon name={RSVP_ICONS.Yes} /> Yes {guests.Yes}</span>
+            <span className="chip chip-warning"><Icon name={RSVP_ICONS.Maybe} /> Maybe {guests.Maybe}</span>
+            <span className="chip chip-danger"><Icon name={RSVP_ICONS.No} /> No {guests.No}</span>
+            <span className="chip chip-muted"><Icon name={RSVP_ICONS.Pending} /> Pending {guests.Pending}</span>
           </div>
         </SummaryCard>
 
@@ -124,7 +124,9 @@ export default function OverviewTab({ event, onOpenTab }) {
             <ul className="alert-list">
               {alerts.map((a) => (
                 <li key={a.text} className={`alert alert-${a.tone}`}>
-                  <span>{a.text}</span>
+                  <span className="alert-text">
+                    <Icon name={a.tone === 'info' ? 'info' : 'alert'} /> {a.text}
+                  </span>
                   <button type="button" className="link-button" onClick={() => onOpenTab(a.tab)}>
                     View
                   </button>

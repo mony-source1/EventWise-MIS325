@@ -239,7 +239,10 @@ function RisksPanel({ event, save, busy }) {
                 />
               </li>
             ) : (
-              <li key={risk.id} className={`risk ${hasPlan(risk) ? '' : 'risk-no-plan'}`}>
+              <li
+                key={risk.id}
+                className={`risk ${hasPlan(risk) ? '' : 'risk-no-plan'} ${riskScore(risk) >= 3 ? 'risk-serious' : ''}`}
+              >
                 <div className="risk-top">
                   <p className="risk-title">{risk.description}</p>
                   <div className="risk-levels">

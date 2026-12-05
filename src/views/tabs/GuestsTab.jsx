@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import ConfirmButton from '@/components/ConfirmButton.jsx';
-import Icon from '@/components/Icon.jsx';
+import Icon, { RSVP_ICONS } from '@/components/Icon.jsx';
 import { addItem, updateItem, removeItem } from '@/lib/data.js';
 import { guestSummary, RSVP_OPTIONS } from '@/lib/utils.js';
 
@@ -196,6 +196,7 @@ export default function GuestsTab({ event, save, busy }) {
                   aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
                 >
+                  {f !== 'All' && <Icon name={RSVP_ICONS[f]} />}
                   {f} <span className="filter-count">{countFor(f)}</span>
                 </button>
               ))}
@@ -242,16 +243,20 @@ export default function GuestsTab({ event, save, busy }) {
                     </td>
                     <td data-label="Party" className="num">{g.partySize}</td>
                     <td data-label="RSVP">
-                      <select
-                        className={`rsvp-select rsvp-${g.rsvp}`}
-                        value={g.rsvp}
-                        onChange={(e) => changeRsvp(g.id, e.target.value)}
-                        aria-label={`RSVP for ${g.name}`}
-                      >
-                        {RSVP_OPTIONS.map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                      </select>
+                      {/* symbol + word + color, so the answer never depends on color alone */}
+                      <span className={`rsvp-pill rsvp-${g.rsvp}`}>
+                        <Icon name={RSVP_ICONS[g.rsvp]} />
+                        <select
+                          className={`rsvp-select rsvp-${g.rsvp}`}
+                          value={g.rsvp}
+                          onChange={(e) => changeRsvp(g.id, e.target.value)}
+                          aria-label={`RSVP for ${g.name}`}
+                        >
+                          {RSVP_OPTIONS.map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      </span>
                     </td>
                     <td className="cell-actions">
                       <ConfirmButton onConfirm={() => handleDelete(g.id)} question="Remove?" label="Remove" />
