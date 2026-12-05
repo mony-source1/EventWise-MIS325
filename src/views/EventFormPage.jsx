@@ -169,6 +169,7 @@ function EventForm({ id, existing }) {
             <Icon name={isEditing ? 'pencil' : 'calendar'} />
           </span>
           <div>
+            <p className="form-eyebrow">{isEditing ? 'Update the details' : 'Event details'}</p>
             <h1>{isEditing ? 'Edit event' : 'Create a new event'}</h1>
             <p className="muted">
               Fields marked <span className="required">*</span> are required.

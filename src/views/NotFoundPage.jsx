@@ -4,7 +4,7 @@ import Icon from '@/components/Icon.jsx';
 
 export default function NotFoundPage() {
   return (
-    <MessageCard icon={<Icon name="compass" />} title="Page not found">
+    <MessageCard icon={<Icon name="compass" />} title="Page not found" eyebrow="Error 404">
       We couldn&apos;t find that page. It may have been moved or the link may be wrong.
     </MessageCard>
   );

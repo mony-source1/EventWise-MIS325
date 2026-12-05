@@ -15,6 +15,7 @@ import { useAuth } from '@/components/AuthProvider.jsx';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
 import Logo from '@/components/Logo.jsx';
+import HeroPhoto from '@/components/HeroPhoto.jsx';
 import Icon from '@/components/Icon.jsx';
 import { getSupabase } from '@/lib/supabaseClient.js';
 import {
@@ -222,96 +223,112 @@ export default function LoginPage() {
   const passwordType = showPassword ? 'text' : 'password';
 
   return (
-    <div className="auth-page">
-      <div className="card auth-card">
-        <div className="auth-header">
-          <Logo size={44} />
-          <h1>{mode === 'check-email' ? 'Check your email' : 'Welcome to EventWise'}</h1>
-          <p className="muted">
-            {mode === 'check-email'
-              ? 'One more step to create your account.'
-              : 'Plan your events: budget, guests, tasks and risks in one place.'}
-          </p>
-        </div>
+    <div className="auth-layout">
+      {/* Wide screens only: the five event-type photos beside the form (hidden on phones) */}
+      <aside className="auth-aside" aria-label="About EventWise">
+        <p className="eyebrow">
+          <span className="eyebrow-line" aria-hidden="true" />
+          Event planning assistant
+        </p>
+        <p className="auth-aside-title">
+          Every occasion, <em>beautifully</em> organized.
+        </p>
+        <HeroPhoto compact />
+      </aside>
 
-        {mode !== 'check-email' && (
-          <div className="auth-switch" role="tablist" aria-label="Sign in or create an account">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signin'}
-              className={`auth-switch-btn ${mode === 'signin' ? 'auth-switch-active' : ''}`}
-              onClick={() => switchMode('signin')}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              className={`auth-switch-btn ${mode === 'signup' ? 'auth-switch-active' : ''}`}
-              onClick={() => switchMode('signup')}
-            >
-              Create account
-            </button>
-          </div>
-        )}
-
-        {message && (
-          <p className={`alert alert-${message.tone} auth-message`} role={message.tone === 'danger' ? 'alert' : 'status'}>
-            {message.text}
-          </p>
-        )}
-
-        {mode === 'check-email' ? (
-          <div className="auth-check-email">
-            <span className="empty-icon" aria-hidden="true"><Icon name="inbox" /></span>
-            <p>
-              We sent a confirmation link to <strong>{form.email.trim()}</strong>. Open the email and
-              click the link to finish creating your account. It works best in this same browser.
+      <div className="auth-page">
+        <div className="card auth-card">
+          <div className="auth-header">
+            <Logo size={44} />
+            <p className="auth-eyebrow">{mode === 'check-email' ? 'Almost there' : mode === 'signup' ? 'New here' : 'Welcome back'}</p>
+            <h1>{mode === 'check-email' ? 'Check your email' : <>Welcome to <em>EventWise</em></>}</h1>
+            <p className="muted">
+              {mode === 'check-email'
+                ? 'One more step to create your account.'
+                : 'Plan your events: budget, guests, tasks and risks in one place.'}
             </p>
-            <p className="muted">Can&apos;t find it? Check your spam folder, or send it again.</p>
-            <div className="auth-actions">
-              <button type="button" className="btn btn-secondary" onClick={handleResend} disabled={busy || resendWait > 0}>
-                {resendWait > 0 ? `Send it again (${resendWait}s)` : 'Send it again'}
+            <span className="ornament-divider" aria-hidden="true"><Icon name="sparkles" /></span>
+          </div>
+
+          {mode !== 'check-email' && (
+            <div className="auth-switch" role="tablist" aria-label="Sign in or create an account">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signin'}
+                className={`auth-switch-btn ${mode === 'signin' ? 'auth-switch-active' : ''}`}
+                onClick={() => switchMode('signin')}
+              >
+                Sign in
               </button>
-              <button type="button" className="btn btn-primary" onClick={() => switchMode('signin')}>
-                Back to sign in
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                className={`auth-switch-btn ${mode === 'signup' ? 'auth-switch-active' : ''}`}
+                onClick={() => switchMode('signup')}
+              >
+                Create account
               </button>
             </div>
-          </div>
-        ) : (
-          <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} noValidate className="auth-form">
-            {field('email', 'Email', 'email', 'email')}
-            {field(
-              'password',
-              'Password',
-              passwordType,
-              mode === 'signin' ? 'current-password' : 'new-password',
-              mode === 'signup' ? `At least ${MIN_PASSWORD_LENGTH} characters.` : undefined
-            )}
-            {mode === 'signup' && field('confirm', 'Confirm password', passwordType, 'new-password')}
+          )}
 
-            <label className="auth-show-password">
-              <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
-              Show password
-            </label>
+          {message && (
+            <p className={`alert alert-${message.tone} auth-message`} role={message.tone === 'danger' ? 'alert' : 'status'}>
+              {message.text}
+            </p>
+          )}
 
-            <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
-            </button>
+          {mode === 'check-email' ? (
+            <div className="auth-check-email">
+              <span className="empty-icon" aria-hidden="true"><Icon name="inbox" /></span>
+              <p>
+                We sent a confirmation link to <strong>{form.email.trim()}</strong>. Open the email and
+                click the link to finish creating your account. It works best in this same browser.
+              </p>
+              <p className="muted">Can&apos;t find it? Check your spam folder, or send it again.</p>
+              <div className="auth-actions">
+                <button type="button" className="btn btn-secondary" onClick={handleResend} disabled={busy || resendWait > 0}>
+                  {resendWait > 0 ? `Send it again (${resendWait}s)` : 'Send it again'}
+                </button>
+                <button type="button" className="btn btn-primary" onClick={() => switchMode('signin')}>
+                  Back to sign in
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} noValidate className="auth-form">
+              {field('email', 'Email', 'email', 'email')}
+              {field(
+                'password',
+                'Password',
+                passwordType,
+                mode === 'signin' ? 'current-password' : 'new-password',
+                mode === 'signup' ? `At least ${MIN_PASSWORD_LENGTH} characters.` : undefined
+              )}
+              {mode === 'signup' && field('confirm', 'Confirm password', passwordType, 'new-password')}
 
-            {canResend && (
-              <button type="button" className="link-button auth-resend" onClick={handleResend} disabled={busy || resendWait > 0}>
-                {resendWait > 0 ? `Send a new confirmation link (${resendWait}s)` : 'Send a new confirmation link'}
+              <label className="auth-show-password">
+                <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+                Show password
+              </label>
+
+              <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+                {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
               </button>
-            )}
-          </form>
-        )}
+
+              {canResend && (
+                <button type="button" className="link-button auth-resend" onClick={handleResend} disabled={busy || resendWait > 0}>
+                  {resendWait > 0 ? `Send a new confirmation link (${resendWait}s)` : 'Send a new confirmation link'}
+                </button>
+              )}
+            </form>
+          )}
+        </div>
+        <p className="auth-footnote muted">
+          <Icon name="lock" /> Your events are private: only you can see them after signing in.
+        </p>
       </div>
-      <p className="auth-footnote muted">
-        <Icon name="lock" /> Your events are private: only you can see them after signing in.
-      </p>
     </div>
   );
 }
