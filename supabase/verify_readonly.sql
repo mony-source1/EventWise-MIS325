@@ -10,7 +10,7 @@
 -- switch, or call to replace_all_events / initialize_demo_data.
 --
 -- How to run: Supabase → SQL Editor → New query → paste → Run
--- (role: postgres). Every row should say PASS.
+-- (role: postgres). Every row (33 checks) should say PASS.
 -- =====================================================================
 
 with
@@ -114,9 +114,20 @@ checks(n, area, check_name, expected, actual) as (
   union all
   select 16, 'Functions', 'Both functions exist', '2', (select count(*) from fn)::text
   union all
-  select 17, 'Functions', 'Functions that run with owner rights (SECURITY DEFINER)', '0',
+  -- Excludes ONLY Supabase's automatic-RLS helper, and only when every detail
+  -- matches what diagnose_privileges.sql confirmed: public.rls_auto_enable(),
+  -- owned by postgres, returns event_trigger (so it cannot be called directly),
+  -- and is used by the event trigger "ensure_rls". Any other SECURITY DEFINER
+  -- function in public - including a changed rls_auto_enable - still counts.
+  select 17, 'Functions', 'Functions that run with owner rights (SECURITY DEFINER), except Supabase rls_auto_enable', '0',
     (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'public' and p.prosecdef)::text
+      where n.nspname = 'public' and p.prosecdef
+        and not (p.proname = 'rls_auto_enable'
+                 and p.pronargs = 0
+                 and p.proowner = 'postgres'::regrole::oid
+                 and p.prorettype = 'event_trigger'::regtype::oid
+                 and exists (select 1 from pg_event_trigger e
+                              where e.evtfoid = p.oid and e.evtname = 'ensure_rls')))::text
   union all
   select 18, 'Functions', 'Functions with a locked search_path', '2',
     (select count(*) from fn where array_to_string(proconfig, ',') = 'search_path=""')::text
@@ -188,6 +199,19 @@ checks(n, area, check_name, expected, actual) as (
   select 32, 'Data', 'Accounts with events but no settings row (samples step never ran)', '0',
     (select count(distinct e.user_id) from public.events e
       where not exists (select 1 from public.user_settings s where s.user_id = e.user_id))::text
+
+  -- ===================== THE ONE ALLOWED EXCEPTION (#17) =====================
+  union all
+  select 33, 'Functions', 'Supabase rls_auto_enable: event-trigger only, used by ensure_rls (enabled)', 'yes',
+    case when exists (
+      select 1 from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      join pg_event_trigger e on e.evtfoid = p.oid
+      where n.nspname = 'public' and p.proname = 'rls_auto_enable' and p.pronargs = 0
+        and p.proowner = 'postgres'::regrole::oid
+        and p.prorettype = 'event_trigger'::regtype::oid
+        and e.evtname = 'ensure_rls' and e.evtenabled::text <> 'D'
+    ) then 'yes' else 'no' end
 )
 select n as "#",
        area,
