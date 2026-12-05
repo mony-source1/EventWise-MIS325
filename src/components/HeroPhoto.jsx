@@ -2,19 +2,17 @@
 // (Wedding, Graduation, Birthday, Business / Conference, Other), so the home page
 // welcomes every kind of event instead of only weddings.
 //
-// Pictures come from EventTypeArt: approved local photos, or a neutral cream
-// placeholder with the type's line icon until a photo is approved.
-// Wedding photo: "Wedding Rings Near White Flowers" by Cesar Casanova on Pexels
-// (Pexels License; attribution not required but given below).
+// Pictures come from EventTypeArt (one local Pexels photo per type, with a neutral
+// placeholder if a photo cannot load). The photographers are credited underneath
+// (Pexels License: attribution not required but given).
 //
 // The two small sparkles are decorative (hidden from screen readers) and stand still
 // for people who ask their device for less motion.
-import EventTypeArt, { TYPE_PHOTOS } from './EventTypeArt.jsx';
+import { Fragment } from 'react';
+import EventTypeArt, { PhotoCredit } from './EventTypeArt.jsx';
 import { EVENT_TYPES, eventTypeLabel } from '@/lib/utils.js';
 
 export default function HeroPhoto({ compact = false }) {
-  const credits = EVENT_TYPES.filter((t) => TYPE_PHOTOS[t]?.credit);
-
   return (
     <figure className={`hero-photo hero-gallery ${compact ? 'hero-photo-compact' : ''}`}>
       <ul className="gallery-arches" aria-label="Event types EventWise supports">
@@ -32,18 +30,16 @@ export default function HeroPhoto({ compact = false }) {
         ))}
       </ul>
 
-      {credits.length > 0 && (
-        <figcaption className="photo-credit">
-          {credits.map((type) => (
-            <span key={type}>
-              {eventTypeLabel(type)} photo by{' '}
-              <a href={TYPE_PHOTOS[type].credit.href} target="_blank" rel="noopener noreferrer">
-                {TYPE_PHOTOS[type].credit.text}
-              </a>
-            </span>
-          ))}
-        </figcaption>
-      )}
+      {/* photographers, in the same order as the arches */}
+      <figcaption className="photo-credit">
+        Photos on Pexels by{' '}
+        {EVENT_TYPES.map((type, i) => (
+          <Fragment key={type}>
+            <PhotoCredit type={type} className="credit-name" />
+            {i < EVENT_TYPES.length - 2 ? ', ' : i === EVENT_TYPES.length - 2 ? ' and ' : ''}
+          </Fragment>
+        ))}
+      </figcaption>
 
       {/* two small champagne sparkles */}
       <span className="float float-sparkle float-2" aria-hidden="true">

@@ -823,8 +823,42 @@ a {
   text-align: center;
 }
 
-.photo-credit span {
-  display: block;
+/* "Photos on Pexels by A, B, C, D and E": one quiet line that wraps naturally */
+.hero-gallery .photo-credit {
+  max-width: 38ch;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.credit-name {
+  white-space: nowrap;
+}
+
+/* the event banner's arch with its small photo credit underneath */
+.banner-art {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.banner-credit {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.photo-credit-link {
+  color: var(--text-muted);
+  text-decoration-color: var(--champagne);
+}
+
+.photo-credit-link:hover {
+  color: var(--champagne-deep);
 }
 
 .hero-compact .hero-gallery {

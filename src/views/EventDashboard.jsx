@@ -19,7 +19,7 @@ import ConfirmButton from '@/components/ConfirmButton.jsx';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
 import Icon from '@/components/Icon.jsx';
-import EventTypeArt, { EventTypeChip } from '@/components/EventTypeArt.jsx';
+import EventTypeArt, { EventTypeChip, PhotoCredit } from '@/components/EventTypeArt.jsx';
 import usePageTitle from '@/lib/usePageTitle.js';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
@@ -137,7 +137,12 @@ export default function EventDashboard() {
           {event.description && <p className="event-banner-desc">{event.description}</p>}
         </div>
         <div className="event-banner-side">
-          <EventTypeArt type={event.eventType} variant="banner" sizes="(max-width: 700px) 120px, 150px" />
+          <figure className="banner-art">
+            <EventTypeArt type={event.eventType} variant="banner" sizes="(max-width: 700px) 120px, 150px" />
+            <figcaption className="banner-credit">
+              Photo: <PhotoCredit type={event.eventType} />
+            </figcaption>
+          </figure>
           <div className="event-banner-actions">
             <Link href={`/events/${id}/edit`} className="btn btn-light btn-sm">
               <Icon name="pencil" /> Edit details
