@@ -7,7 +7,7 @@ EventWise keeps an event's budget, guest list, planning tasks and risks in one p
 > Final project for **MIS 325**, Washington State University.
 > Author: Amani Hamzah Ghunaim
 
-**Live site:** _coming soon (Vercel)_
+**Live site:** [event-wise-mis-325.vercel.app](https://event-wise-mis-325.vercel.app)
 
 **Current stage:** Next.js app with **Supabase** sign-in and a real database. Every user has a private account; Row Level Security in the database makes sure each person can only see and change their own events. A **mock mode** (sample data saved in the browser, no sign-in) is still available for offline demos.
 
@@ -111,7 +111,7 @@ npm run start
 4. **Authentication → URL Configuration:** Site URL = your app's address (`http://localhost:3000` while developing, your Vercel address when live); add `<address>/**` to Redirect URLs.
 5. **SQL Editor →** run [`supabase/verify_readonly.sql`](supabase/verify_readonly.sql): all **36 checks should say PASS**.
 
-**Existing project created before event types?** Export a backup in the app, then run [`supabase/migrate_add_event_type.sql`](supabase/migrate_add_event_type.sql) (adds `events.event_type`, default `Other`; no existing row is changed), then `verify_readonly.sql`. [`supabase/rollback_event_type.sql`](supabase/rollback_event_type.sql) undoes it (the chosen event types are lost; nothing else is).
+**Existing project created before event types?** (The live EventWise database already has it: see below.) Export a backup in the app, then run [`supabase/migrate_add_event_type.sql`](supabase/migrate_add_event_type.sql) (adds `events.event_type`, default `Other`; no existing row is changed), then `verify_readonly.sql`. [`supabase/rollback_event_type.sql`](supabase/rollback_event_type.sql) undoes it (the chosen event types are lost; nothing else is).
 
 ### Database design
 
@@ -135,13 +135,14 @@ Both functions run **as the signed-in user**, so every security rule still appli
 - **Row Level Security** on all six tables: a user can only read, add, change or delete rows they own.
 - **Least-privilege grants:** signed-out visitors have no access at all; signed-in users can only read/delete rows and insert/update the specific columns the forms use. `id`, `user_id` and `created_at` are always set by the database, and items can never be moved to another user's event.
 - **Value rules in the database** match the forms (text lengths, RSVP options, party size 1–50, amount > 0, real dates).
-- **Verified:** 33/33 read-only database checks pass; signed-out and forged-token requests are blocked; a second account cannot open another account's event. Details: [`supabase/SECURITY_VERIFICATION.md`](supabase/SECURITY_VERIFICATION.md).
+- **Verified (latest, 2026-12-05, after the event-type migration):** 36/36 read-only database checks pass. Earlier the same day, before the migration, 33/33 passed. Signed-out and forged-token requests are blocked; a second account cannot open another account's event. Details: [`supabase/SECURITY_VERIFICATION.md`](supabase/SECURITY_VERIFICATION.md).
+- **Event-type migration: already applied** to the live Supabase database on 2026-12-05. **Do not run `migrate_add_event_type.sql` on it again** (it is only for other projects created before event types).
 
 | File in `supabase/` | Purpose |
 |---|---|
 | `schema.sql` | Creates everything (run once) |
 | `verify_readonly.sql` | 36 read-only security checks – safe to run any time (34–36 need the event-type migration) |
-| `migrate_add_event_type.sql` | Adds the event type column to a project created before it existed |
+| `migrate_add_event_type.sql` | Adds the event type column to a project created before it existed. **Already applied to the live database – do not run it there again.** |
 | `rollback_event_type.sql` | Undoes that migration (the chosen event types are lost) |
 | `diagnose_privileges.sql` | Read-only report of grants, functions and event triggers |
 | `fix_privileges.sql` | One-time fix for projects created before the 2026-12-05 schema update |
@@ -204,7 +205,7 @@ EventWise/
 ## Testing
 
 - **Automated:** data-layer tests for both modes (including two-user isolation against a simulated database), sign-in helper tests, settings tests, and production builds in both modes.
-- **Database:** 33/33 read-only security checks in Supabase.
+- **Database:** 36/36 read-only security checks in Supabase after the event-type migration (latest; 33/33 before it). Row counts and budget/expense totals were identical before and after the migration.
 - **Manual:** creating events with expenses, guests, tasks and risks; persistence in Supabase; two accounts; direct-link isolation ("Event not found").
 
 ---
@@ -214,6 +215,21 @@ EventWise/
 - **Steps 1–10:** built with React + Vite and browser storage (Git tag `vite-version`).
 - **Migration M1–M8:** moved to Next.js with mock data, same design and features ([`MIGRATION_PLAN.md`](MIGRATION_PLAN.md)).
 - **Supabase S1–S6:** database schema and security, data layer, sign-in, security verification, documentation and deployment preparation.
+- **Luxury redesign D1–D4:** ivory, cream and champagne visual identity, event types (Wedding, Graduation, Birthday, Business / Conference, Other) with one photo per type, and restyled sign-in, forms and message screens.
+
+---
+
+## Photo credits
+
+The five event-type photos are from [Pexels](https://www.pexels.com/license/) (free to use; credit given anyway). They are stored in `public/images/` and served by the site itself.
+
+| Event type | Photographer | Photo |
+|---|---|---|
+| Wedding | Cesar Casanova | [Wedding rings near white flowers](https://www.pexels.com/photo/wedding-rings-near-white-flowers-4753767/) |
+| Graduation | Thayná Barsan | [Bouquet and bag during graduation day](https://www.pexels.com/photo/bouquet-and-bag-during-graduation-day-26885104/) |
+| Birthday | Cup of Couple | [Cake with a candle](https://www.pexels.com/photo/cake-with-a-candle-8015266/) |
+| Business / Conference | Rodrigo Neto | [Table and chairs in an office](https://www.pexels.com/photo/table-and-chairs-in-an-office-22696774/) |
+| Other | Soulseeker | [Elegantly set table](https://www.pexels.com/photo/elegantly-set-table-with-cutlery-plates-and-wineglasses-14703680/) |
 
 ---
 
