@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from './Logo.jsx';
 import { useAuth } from './AuthProvider.jsx';
+import Icon from './Icon.jsx';
 
 export default function Header() {
   const pathname = usePathname(); // e.g. "/" or "/events/new"
@@ -74,7 +75,7 @@ function AccountMenu({ email, onSignOut }) {
   return (
     <div className="account">
       <span className="account-email" title={email}>
-        <span aria-hidden="true">👤</span> <span className="sr-only">Signed in as </span>
+        <Icon name="user" /> <span className="sr-only">Signed in as </span>
         {email}
       </span>
       <button type="button" className="btn btn-secondary btn-sm" onClick={handleSignOut} disabled={state === 'busy'}>

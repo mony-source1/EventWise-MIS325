@@ -11,6 +11,7 @@
 import { useRef, useState } from 'react';
 import { DATA_SOURCE, exportData, parseBackup, replaceAllEvents, resetDemoData } from '@/lib/data.js';
 import { todayISO } from '@/lib/utils.js';
+import Icon from './Icon.jsx';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -82,7 +83,7 @@ export default function BackupPanel({ eventCount, onDataReplaced }) {
   return (
     <section className="card panel backup-panel" aria-labelledby="backup-title">
       <div className="backup-text">
-        <span className="feature-icon" aria-hidden="true">💾</span>
+        <span className="feature-icon" aria-hidden="true"><Icon name="archive" /></span>
         <div>
           <h2 id="backup-title" className="panel-title">Back up your events</h2>
           <p className="muted">
@@ -146,10 +147,10 @@ export default function BackupPanel({ eventCount, onDataReplaced }) {
             disabled={eventCount === 0}
             title={eventCount === 0 ? 'Create an event first' : undefined}
           >
-            ⬇️ Export backup
+            <Icon name="download" /> Export backup
           </button>
           <button type="button" className="btn btn-secondary" onClick={() => fileInput.current.click()}>
-            ⬆️ Import backup
+            <Icon name="upload" /> Import backup
           </button>
           <button
             type="button"
@@ -159,7 +160,7 @@ export default function BackupPanel({ eventCount, onDataReplaced }) {
               setConfirm({ type: 'reset' });
             }}
           >
-            🔄 Reset demo data
+            <Icon name="refresh" /> Reset demo data
           </button>
           <input
             ref={fileInput}

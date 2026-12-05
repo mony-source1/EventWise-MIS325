@@ -15,6 +15,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from './AuthProvider.jsx';
 import Loading from './Loading.jsx';
 import MessageCard from './MessageCard.jsx';
+import Icon from './Icon.jsx';
 
 export default function AuthGate({ children }) {
   const auth = useAuth();
@@ -37,7 +38,7 @@ export default function AuthGate({ children }) {
 
   if (auth.status === 'misconfigured') {
     return (
-      <MessageCard icon="⚙️" title="Supabase is not set up yet" linkHref="/" linkLabel="Try again">
+      <MessageCard icon={<Icon name="settings" />} title="Supabase is not set up yet" linkHref="/" linkLabel="Try again">
         Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to .env.local, then
         restart the app. To use the demo data instead, leave NEXT_PUBLIC_DATA_SOURCE empty.
       </MessageCard>

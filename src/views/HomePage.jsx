@@ -9,15 +9,16 @@ import Link from 'next/link';
 import HeroIllustration from '@/components/HeroIllustration.jsx';
 import EventCard from '@/components/EventCard.jsx';
 import Loading from '@/components/Loading.jsx';
+import Icon from '@/components/Icon.jsx';
 import BackupPanel from '@/components/BackupPanel.jsx';
 import { getEvents, deleteEvent } from '@/lib/data.js';
 import { daysUntil } from '@/lib/utils.js';
 
 const FEATURES = [
-  { icon: '📅', title: 'Events', text: 'Name, date, location and budget in one place.' },
-  { icon: '💰', title: 'Budget', text: 'Log expenses and see what is left to spend.' },
-  { icon: '✉️', title: 'Guests', text: 'Keep a guest list and track every RSVP.' },
-  { icon: '✅', title: 'Tasks & Risks', text: 'Check off tasks and plan for what could go wrong.' },
+  { icon: 'calendar', title: 'Events', text: 'Name, date, location and budget in one place.' },
+  { icon: 'wallet', title: 'Budget', text: 'Log expenses and see what is left to spend.' },
+  { icon: 'envelope', title: 'Guests', text: 'Keep a guest list and track every RSVP.' },
+  { icon: 'check', title: 'Tasks & Risks', text: 'Check off tasks and plan for what could go wrong.' },
 ];
 
 // Upcoming events first (soonest at the top), then past events (most recent first).
@@ -77,7 +78,7 @@ export default function HomePage() {
           {FEATURES.map((f) => (
             <div key={f.title} className="feature card">
               <span className="feature-icon" aria-hidden="true">
-                {f.icon}
+                <Icon name={f.icon} />
               </span>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
@@ -108,7 +109,7 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="empty-state card">
-            <span className="empty-icon" aria-hidden="true">🎉</span>
+            <span className="empty-icon" aria-hidden="true"><Icon name="sparkles" /></span>
             <h3>No events yet</h3>
             <p>Create your first event to start planning your budget, guests and tasks.</p>
             <Link href="/events/new" className="btn btn-primary">

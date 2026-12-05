@@ -9,6 +9,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { createEvent, getEvent, updateEvent } from '@/lib/data.js';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
+import Icon from '@/components/Icon.jsx';
 
 const EMPTY_FORM = { name: '', date: '', location: '', budget: '', description: '' };
 
@@ -51,7 +52,7 @@ function EventFormLoader({ id }) {
 
   if (loadError) {
     return (
-      <MessageCard icon="⚠️" title="Something went wrong">
+      <MessageCard icon={<Icon name="alert" />} title="Something went wrong">
         This event could not be loaded. Please refresh the page.
       </MessageCard>
     );
@@ -59,7 +60,7 @@ function EventFormLoader({ id }) {
   if (isEditing && existing === undefined) return <Loading label="Loading event…" />;
   if (isEditing && existing === null) {
     return (
-      <MessageCard icon="🔍" title="Event not found">
+      <MessageCard icon={<Icon name="search" />} title="Event not found">
         This event may have been deleted.
       </MessageCard>
     );
@@ -162,7 +163,7 @@ function EventForm({ id, existing }) {
       <form className="card form-card" onSubmit={handleSubmit} noValidate>
         <div className="form-header">
           <span className="feature-icon" aria-hidden="true">
-            {isEditing ? '✏️' : '📅'}
+            <Icon name={isEditing ? 'pencil' : 'calendar'} />
           </span>
           <div>
             <h1>{isEditing ? 'Edit event' : 'Create a new event'}</h1>

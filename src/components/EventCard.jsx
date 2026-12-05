@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import ProgressBar from './ProgressBar.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
+import Icon from './Icon.jsx';
 import {
   parseDate,
   daysUntil,
@@ -41,7 +42,7 @@ export default function EventCard({ event, onDelete }) {
           <h3>
             <Link href={`/events/${event.id}`}>{event.name}</Link>
           </h3>
-          <p className="muted">📍 {event.location}</p>
+          <p className="muted"><Icon name="pin" /> {event.location}</p>
         </div>
       </div>
 
@@ -62,9 +63,9 @@ export default function EventCard({ event, onDelete }) {
       </div>
 
       <div className="event-card-meta">
-        <span>👥 {guests.attending} attending</span>
+        <span><Icon name="users" /> {guests.attending} attending</span>
         <span>
-          ✅ {tasks.done}/{tasks.total} tasks
+          <Icon name="check" /> {tasks.done}/{tasks.total} tasks
         </span>
       </div>
 

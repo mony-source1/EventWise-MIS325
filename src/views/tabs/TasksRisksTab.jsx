@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import ProgressBar from '@/components/ProgressBar.jsx';
 import ConfirmButton from '@/components/ConfirmButton.jsx';
+import Icon from '@/components/Icon.jsx';
 import { addItem, updateItem, removeItem } from '@/lib/data.js';
 import { formatDate, isOverdue, taskSummary, riskSummary, LEVELS } from '@/lib/utils.js';
 
@@ -75,7 +76,7 @@ function TasksPanel({ event, save, busy }) {
   return (
     <section className="card panel">
       <div className="panel-header">
-        <h2 className="panel-title">✅ Planning tasks</h2>
+        <h2 className="panel-title"><Icon name="check" /> Planning tasks</h2>
         <span className="muted">
           {summary.done} of {summary.total} done
         </span>
@@ -134,7 +135,7 @@ function TasksPanel({ event, save, busy }) {
       {/* Task checklist */}
       {tasks.length === 0 ? (
         <div className="empty-inline">
-          <span aria-hidden="true">📝</span>
+          <span aria-hidden="true"><Icon name="clipboard" /></span>
           <p>No tasks yet. Add things like "Book venue" or "Order food".</p>
         </div>
       ) : (
@@ -156,13 +157,13 @@ function TasksPanel({ event, save, busy }) {
                   {task.priority && <span className={LEVEL_CHIP[task.priority]}>{task.priority}</span>}
                   {task.dueDate && (
                     <span className={overdue ? 'chip chip-danger' : 'chip chip-muted'}>
-                      {overdue ? '⚠️ Overdue · ' : '📅 '}
+                      {overdue ? <><Icon name="alert" /> Overdue · </> : <><Icon name="calendar" />{' '}</>}
                       {formatDate(task.dueDate)}
                     </span>
                   )}
                   <ConfirmButton
                     onConfirm={() => handleDelete(task.id)}
-                    label="✕"
+                    label={<Icon name="x" />}
                     ariaLabel={`Delete task: ${task.title}`}
                     question="Delete?"
                     className="btn-icon"
@@ -210,7 +211,7 @@ function RisksPanel({ event, save, busy }) {
   return (
     <section className="card panel">
       <div className="panel-header">
-        <h2 className="panel-title">🛡️ Risks & backup plans</h2>
+        <h2 className="panel-title"><Icon name="shield" /> Risks & backup plans</h2>
         <span className="muted">
           {summary.total} listed{summary.noPlan > 0 ? ` · ${summary.noPlan} need a plan` : ''}
         </span>
@@ -220,7 +221,7 @@ function RisksPanel({ event, save, busy }) {
 
       {risks.length === 0 ? (
         <div className="empty-inline">
-          <span aria-hidden="true">🌦️</span>
+          <span aria-hidden="true"><Icon name="cloud" /></span>
           <p>No risks yet. Think about weather, late vendors or low turnout.</p>
         </div>
       ) : (
@@ -251,7 +252,7 @@ function RisksPanel({ event, save, busy }) {
                     <strong>Backup plan:</strong> {risk.backupPlan}
                   </p>
                 ) : (
-                  <p className="risk-plan risk-plan-missing">⚠️ No backup plan yet. Click Edit to add one.</p>
+                  <p className="risk-plan risk-plan-missing"><Icon name="alert" /> No backup plan yet. Click Edit to add one.</p>
                 )}
                 <div className="risk-actions">
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingId(risk.id)}>

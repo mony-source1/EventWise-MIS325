@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import ProgressBar from '@/components/ProgressBar.jsx';
 import ConfirmButton from '@/components/ConfirmButton.jsx';
+import Icon from '@/components/Icon.jsx';
 import { addItem, removeItem } from '@/lib/data.js';
 import {
   formatMoney,
@@ -92,7 +93,7 @@ export default function BudgetTab({ event, save, busy }) {
           <span className="stat-value">{formatMoney(budget.remaining)}</span>
           <span className="stat-sub">
             {budget.overBudget
-              ? '⚠️ Over budget'
+              ? <><Icon name="alert" /> Over budget</>
               : budget.budget > 0
                 ? `${100 - budget.percentUsed}% left`
                 : 'No budget set'}
@@ -224,7 +225,7 @@ export default function BudgetTab({ event, save, busy }) {
         <h2 className="panel-title">Expenses</h2>
         {expenses.length === 0 ? (
           <div className="empty-inline">
-            <span aria-hidden="true">🧾</span>
+            <span aria-hidden="true"><Icon name="receipt" /></span>
             <p>No expenses yet. Use the form above to add your first one.</p>
           </div>
         ) : (

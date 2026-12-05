@@ -18,6 +18,7 @@ import { formatDate, formatMoney, countdownLabel, daysUntil } from '@/lib/utils.
 import ConfirmButton from '@/components/ConfirmButton.jsx';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
+import Icon from '@/components/Icon.jsx';
 import usePageTitle from '@/lib/usePageTitle.js';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
@@ -26,10 +27,10 @@ import TasksRisksTab from './tabs/TasksRisksTab.jsx';
 
 // The four tabs. `id` is used in the address, e.g. /events/123?tab=budget
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: '📊' },
-  { id: 'budget', label: 'Budget', icon: '💰' },
-  { id: 'guests', label: 'Guests', icon: '✉️' },
-  { id: 'tasks', label: 'Tasks & Risks', icon: '✅' },
+  { id: 'overview', label: 'Overview', icon: 'chart' },
+  { id: 'budget', label: 'Budget', icon: 'wallet' },
+  { id: 'guests', label: 'Guests', icon: 'envelope' },
+  { id: 'tasks', label: 'Tasks & Risks', icon: 'check' },
 ];
 
 export default function EventDashboard() {
@@ -75,7 +76,7 @@ export default function EventDashboard() {
 
   if (error && event === undefined) {
     return (
-      <MessageCard icon="⚠️" title="Something went wrong">
+      <MessageCard icon={<Icon name="alert" />} title="Something went wrong">
         {error}
       </MessageCard>
     );
@@ -83,7 +84,7 @@ export default function EventDashboard() {
   if (event === undefined) return <Loading label="Loading event…" />;
   if (event === null) {
     return (
-      <MessageCard icon="🔍" title="Event not found">
+      <MessageCard icon={<Icon name="search" />} title="Event not found">
         This event may have been deleted, or the link may be wrong.
       </MessageCard>
     );
@@ -125,15 +126,15 @@ export default function EventDashboard() {
           <span className={chipClass}>{countdownLabel(event.date)}</span>
           <h1>{event.name}</h1>
           <ul className="event-banner-facts">
-            <li>📅 {formatDate(event.date)}</li>
-            <li>📍 {event.location}</li>
-            <li>💵 Budget {formatMoney(event.budget)}</li>
+            <li><Icon name="calendar" /> {formatDate(event.date)}</li>
+            <li><Icon name="pin" /> {event.location}</li>
+            <li><Icon name="coins" /> Budget {formatMoney(event.budget)}</li>
           </ul>
           {event.description && <p className="event-banner-desc">{event.description}</p>}
         </div>
         <div className="event-banner-actions">
           <Link href={`/events/${id}/edit`} className="btn btn-light btn-sm">
-            ✏️ Edit details
+            <Icon name="pencil" /> Edit details
           </Link>
           <ConfirmButton
             onConfirm={handleDelete}
@@ -157,7 +158,7 @@ export default function EventDashboard() {
             className={`tab ${activeTab === tab.id ? 'tab-active' : ''}`}
             onClick={() => openTab(tab.id)}
           >
-            <span aria-hidden="true">{tab.icon}</span> {tab.label}
+            <Icon name={tab.icon} /> {tab.label}
           </button>
         ))}
       </div>

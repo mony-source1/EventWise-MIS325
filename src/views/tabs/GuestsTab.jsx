@@ -8,6 +8,7 @@
 
 import { useState } from 'react';
 import ConfirmButton from '@/components/ConfirmButton.jsx';
+import Icon from '@/components/Icon.jsx';
 import { addItem, updateItem, removeItem } from '@/lib/data.js';
 import { guestSummary, RSVP_OPTIONS } from '@/lib/utils.js';
 
@@ -203,12 +204,12 @@ export default function GuestsTab({ event, save, busy }) {
 
           {event.guests.length === 0 ? (
             <div className="empty-inline">
-              <span aria-hidden="true">✉️</span>
+              <span aria-hidden="true"><Icon name="envelope" /></span>
               <p>No guests yet. Add your first guest with the form.</p>
             </div>
           ) : visible.length === 0 ? (
             <div className="empty-inline">
-              <span aria-hidden="true">🔎</span>
+              <span aria-hidden="true"><Icon name="search" /></span>
               <p>No guests with the RSVP "{filter}".</p>
             </div>
           ) : (

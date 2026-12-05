@@ -15,6 +15,7 @@ import { useAuth } from '@/components/AuthProvider.jsx';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
 import Logo from '@/components/Logo.jsx';
+import Icon from '@/components/Icon.jsx';
 import { getSupabase } from '@/lib/supabaseClient.js';
 import {
   MIN_PASSWORD_LENGTH,
@@ -76,7 +77,7 @@ export default function LoginPage() {
 
   if (auth.mode === 'mock') {
     return (
-      <MessageCard icon="🔓" title="No sign-in needed">
+      <MessageCard icon={<Icon name="unlock" />} title="No sign-in needed">
         EventWise is using the demo data saved in this browser, so there is nothing to sign in to.
         Sign-in is used when EventWise is connected to Supabase.
       </MessageCard>
@@ -84,7 +85,7 @@ export default function LoginPage() {
   }
   if (auth.status === 'misconfigured') {
     return (
-      <MessageCard icon="⚙️" title="Supabase is not set up yet">
+      <MessageCard icon={<Icon name="settings" />} title="Supabase is not set up yet">
         Add the Supabase settings to .env.local and restart the app.
       </MessageCard>
     );
@@ -264,7 +265,7 @@ export default function LoginPage() {
 
         {mode === 'check-email' ? (
           <div className="auth-check-email">
-            <span className="empty-icon" aria-hidden="true">📬</span>
+            <span className="empty-icon" aria-hidden="true"><Icon name="inbox" /></span>
             <p>
               We sent a confirmation link to <strong>{form.email.trim()}</strong>. Open the email and
               click the link to finish creating your account. It works best in this same browser.
@@ -309,7 +310,7 @@ export default function LoginPage() {
         )}
       </div>
       <p className="auth-footnote muted">
-        🔒 Your events are private: only you can see them after signing in.
+        <Icon name="lock" /> Your events are private: only you can see them after signing in.
       </p>
     </div>
   );

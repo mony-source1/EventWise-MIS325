@@ -6,6 +6,7 @@
 'use client';
 
 import ProgressBar from '@/components/ProgressBar.jsx';
+import Icon from '@/components/Icon.jsx';
 import {
   formatMoney,
   formatDate,
@@ -49,7 +50,7 @@ export default function OverviewTab({ event, onOpenTab }) {
     <div className="overview">
       <div className="summary-grid">
         {/* Budget card */}
-        <SummaryCard icon="💰" title="Budget" onClick={() => onOpenTab('budget')}>
+        <SummaryCard icon="wallet" title="Budget" onClick={() => onOpenTab('budget')}>
           <p className="summary-big">
             {formatMoney(budget.spent)}
             <span className="summary-small"> spent</span>
@@ -67,7 +68,7 @@ export default function OverviewTab({ event, onOpenTab }) {
         </SummaryCard>
 
         {/* Guests card */}
-        <SummaryCard icon="✉️" title="Guests" onClick={() => onOpenTab('guests')}>
+        <SummaryCard icon="envelope" title="Guests" onClick={() => onOpenTab('guests')}>
           <p className="summary-big">
             {guests.attending}
             <span className="summary-small"> attending</span>
@@ -81,7 +82,7 @@ export default function OverviewTab({ event, onOpenTab }) {
         </SummaryCard>
 
         {/* Tasks card */}
-        <SummaryCard icon="✅" title="Tasks" onClick={() => onOpenTab('tasks')}>
+        <SummaryCard icon="check" title="Tasks" onClick={() => onOpenTab('tasks')}>
           <p className="summary-big">
             {tasks.done}
             <span className="summary-small"> of {tasks.total} done</span>
@@ -97,7 +98,7 @@ export default function OverviewTab({ event, onOpenTab }) {
         </SummaryCard>
 
         {/* Risks card */}
-        <SummaryCard icon="🛡️" title="Risks" onClick={() => onOpenTab('tasks')}>
+        <SummaryCard icon="shield" title="Risks" onClick={() => onOpenTab('tasks')}>
           <p className="summary-big">
             {risks.total}
             <span className="summary-small"> listed</span>
@@ -107,7 +108,7 @@ export default function OverviewTab({ event, onOpenTab }) {
               ? 'No risks recorded yet'
               : risks.noPlan > 0
                 ? `${risks.noPlan} without a backup plan`
-                : 'Every risk has a backup plan 👍'}
+                : <>Every risk has a backup plan <Icon name="heart" /></>}
           </p>
           {risks.high > 0 && <span className="chip chip-danger">{risks.high} high</span>}
         </SummaryCard>
@@ -118,7 +119,7 @@ export default function OverviewTab({ event, onOpenTab }) {
         <section className="card panel">
           <h2 className="panel-title">Needs attention</h2>
           {alerts.length === 0 ? (
-            <p className="muted panel-empty">🎉 Everything looks on track.</p>
+            <p className="muted panel-empty"><Icon name="sparkles" /> Everything looks on track.</p>
           ) : (
             <ul className="alert-list">
               {alerts.map((a) => (
@@ -173,7 +174,7 @@ function SummaryCard({ icon, title, onClick, children }) {
     <div className="summary-card card">
       <div className="summary-head">
         <span className="summary-icon" aria-hidden="true">
-          {icon}
+          <Icon name={icon} />
         </span>
         <button type="button" className="summary-title" onClick={onClick}>
           {title}
