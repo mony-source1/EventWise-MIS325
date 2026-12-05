@@ -1466,6 +1466,131 @@ a {
   }
 }
 
+/* ---------- Header: signed-in account (Supabase mode) ---------- */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.account-email {
+  max-width: clamp(90px, 22vw, 220px); /* shorter on narrow screens; full email on hover */
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Sign in / Create account page ---------- */
+.auth-page {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.auth-card {
+  padding: 32px;
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.auth-header h1 {
+  margin: 12px 0 6px;
+  font-size: 1.6rem;
+}
+
+.auth-header p {
+  margin: 0;
+}
+
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background: var(--surface-muted);
+  border-radius: 12px;
+}
+
+.auth-switch-btn {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-switch-active {
+  background: var(--surface);
+  color: var(--primary-darker);
+  box-shadow: var(--shadow);
+}
+
+.auth-message {
+  margin: 0 0 16px;
+}
+
+.auth-form .btn-block {
+  margin-top: 6px;
+}
+
+.auth-show-password {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 14px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.auth-show-password input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary-dark);
+}
+
+.auth-resend {
+  display: block;
+  margin: 14px auto 0;
+}
+
+.auth-check-email {
+  text-align: center;
+}
+
+.auth-check-email p {
+  overflow-wrap: anywhere;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.auth-footnote {
+  margin: 16px 0 0;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
 /* ---------- Skip link (keyboard users) ---------- */
 .skip-link {
   position: absolute;
@@ -1679,5 +1804,19 @@ a {
 
   .nav-link {
     display: none; /* the logo already links to My Events on small phones */
+  }
+
+  .account-email {
+    display: none; /* small phones: keep only the Sign out button */
+  }
+
+  .account {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
   }
 }

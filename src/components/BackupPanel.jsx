@@ -9,7 +9,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { exportData, parseBackup, replaceAllEvents, resetDemoData } from '@/lib/data.js';
+import { DATA_SOURCE, exportData, parseBackup, replaceAllEvents, resetDemoData } from '@/lib/data.js';
 import { todayISO } from '@/lib/utils.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -86,8 +86,11 @@ export default function BackupPanel({ eventCount, onDataReplaced }) {
         <div>
           <h2 id="backup-title" className="panel-title">Back up your events</h2>
           <p className="muted">
-            Your events are saved in this browser only. Download a backup file to keep a copy,
-            import one to restore your events, or reset to the sample events for a fresh demo.
+            {DATA_SOURCE === 'supabase'
+              ? 'Your events are saved in your account. '
+              : 'Your events are saved in this browser only. '}
+            Download a backup file to keep a copy, import one to restore your events, or reset to
+            the sample events for a fresh demo.
           </p>
         </div>
       </div>
