@@ -29,6 +29,8 @@
 -- "Before / after" section → Run (role: postgres). It is one transaction
 -- (begin … commit): if any statement fails, NOTHING changes.
 -- Safe to run twice: the second run finds the column and changes nothing.
+-- If events.event_type already exists with a DIFFERENT definition, step 1b
+-- stops with an error and nothing changes (do not edit the file to force it).
 --
 -- AFTER RUNNING
 --   1. Run the counts again: they must be identical.
@@ -44,6 +46,37 @@ alter table public.events
   add column if not exists event_type text not null default 'Other'
     constraint events_event_type_check
     check (event_type in ('Wedding', 'Graduation', 'Birthday', 'Business', 'Other'));
+
+-- 1b. Safety stop (read-only). "add column if not exists" silently skips a column that
+--     is already there, even with a different type, default or rule. If event_type
+--     exists but is not exactly the definition above, stop here: the whole file is
+--     undone and NOTHING changes.
+do $guard$
+declare
+  col_def text;
+  allowed text;
+begin
+  select format_type(a.atttypid, a.atttypmod)
+         || case when a.attnotnull then ' not null' else ' null' end
+         || ' default ' || coalesce(pg_get_expr(d.adbin, d.adrelid), 'none')
+    into col_def
+    from pg_catalog.pg_attribute a
+    left join pg_catalog.pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+   where a.attrelid = 'public.events'::regclass and a.attname = 'event_type' and not a.attisdropped;
+
+  select string_agg(v, ' ' order by v) into allowed
+    from (select (regexp_matches(pg_get_constraintdef(k.oid), '''([A-Za-z]+)''::text', 'g'))[1] as v
+            from pg_catalog.pg_constraint k
+           where k.conrelid = 'public.events'::regclass and k.contype = 'c'
+             and k.conname = 'events_event_type_check' and k.convalidated) s;
+
+  if col_def is distinct from 'text not null default ''Other''::text'
+     or allowed is distinct from 'Birthday Business Graduation Other Wedding' then
+    raise exception 'events.event_type already exists with a different definition (column: %, allowed values: %). Nothing was changed.',
+      coalesce(col_def, 'missing'), coalesce(allowed, 'no rule');
+  end if;
+end
+$guard$;
 
 -- 2. Signed-in users may set and change it (column grants, like the other event fields)
 grant insert (event_type), update (event_type) on public.events to authenticated;
