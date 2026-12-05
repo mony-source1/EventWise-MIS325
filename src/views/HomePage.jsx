@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import HeroIllustration from '@/components/HeroIllustration.jsx';
+import HeroPhoto from '@/components/HeroPhoto.jsx';
 import EventCard from '@/components/EventCard.jsx';
 import Loading from '@/components/Loading.jsx';
 import Icon from '@/components/Icon.jsx';
@@ -20,6 +20,9 @@ const FEATURES = [
   { icon: 'envelope', title: 'Guests', text: 'Keep a guest list and track every RSVP.' },
   { icon: 'check', title: 'Tasks & Risks', text: 'Check off tasks and plan for what could go wrong.' },
 ];
+
+// Shown under the hero so every kind of event feels at home.
+const OCCASIONS = ['Weddings', 'Graduations', 'Club events', 'Business gatherings', 'Celebrations'];
 
 // Upcoming events first (soonest at the top), then past events (most recent first).
 function sortEvents(events) {
@@ -58,38 +61,73 @@ export default function HomePage() {
     <>
       <section className={`hero card ${hasEvents ? 'hero-compact' : ''}`}>
         <div className="hero-text">
-          <p className="eyebrow">Event planning assistant</p>
-          <h1>{hasEvents ? 'Welcome back!' : 'Plan your event with confidence.'}</h1>
+          <p className="eyebrow">
+            <span className="eyebrow-line" aria-hidden="true" />
+            Event planning assistant
+          </p>
+          {hasEvents ? (
+            <h1>
+              Welcome <em>back</em>
+            </h1>
+          ) : (
+            <h1>
+              Plan every occasion <em>beautifully</em>
+            </h1>
+          )}
           <p className="lead">
             {hasEvents
               ? `You have ${events.length} event${events.length === 1 ? '' : 's'} in progress. Pick one to keep planning, or start something new.`
               : 'EventWise keeps your budget, guest list, tasks and backup plans together, so small and medium-sized events stay organized from start to finish.'}
           </p>
-          <Link href="/events/new" className="btn btn-primary">
+          <Link href="/events/new" className="btn btn-primary btn-lg">
             + Create an event
           </Link>
+          {/* Plain text (not buttons): the kinds of events EventWise is made for */}
+          {!hasEvents && (
+            <ul className="occasions" aria-label="Made for every occasion">
+              {OCCASIONS.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+          )}
         </div>
-        <HeroIllustration />
+        <HeroPhoto compact={hasEvents} />
       </section>
 
       {/* Feature highlights are only shown to new users with no events yet */}
       {!loading && !hasEvents && (
-        <section className="feature-grid" aria-label="What EventWise can do">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="feature card">
-              <span className="feature-icon" aria-hidden="true">
-                <Icon name={f.icon} />
-              </span>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </div>
-          ))}
+        <section aria-labelledby="features-title">
+          <div className="section-heading">
+            <p className="section-kicker">What EventWise does</p>
+            <h2 id="features-title">Everything your event needs, in one place</h2>
+          </div>
+          <div className="feature-grid">
+            {FEATURES.map((f, i) => (
+              <div key={f.title} className="feature card">
+                <div className="feature-top">
+                  <span className="feature-icon" aria-hidden="true">
+                    <Icon name={f.icon} />
+                  </span>
+                  <span className="feature-number" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
       <section>
         <div className="section-header">
-          <h2>My Events</h2>
+          <h2 className="section-title">
+            <span className="section-title-ornament" aria-hidden="true">
+              <Icon name="sparkles" />
+            </span>
+            My Events
+          </h2>
           {hasEvents && <span className="muted">{events.length} total</span>}
         </div>
 

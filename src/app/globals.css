@@ -163,16 +163,36 @@ a {
   top: 0;
   z-index: 10;
   background: rgba(255, 253, 250, 0.86);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+}
+
+/* a fine champagne line that fades out at both ends */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne) 30%, var(--champagne) 70%, transparent);
+  opacity: 0.7;
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 68px;
+  height: 72px;
   gap: 12px;
+}
+
+.brand svg {
+  transition: transform 0.3s ease;
+}
+
+.brand:hover svg {
+  transform: rotate(-6deg) scale(1.05);
 }
 
 .brand {
@@ -201,22 +221,39 @@ a {
 }
 
 .nav-link {
+  position: relative;
   padding: 8px 14px;
   border-radius: var(--radius-pill);
   color: var(--text-muted);
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   text-decoration: none;
+}
+
+/* champagne underline that grows in on hover and stays on the current page */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 1px;
+  background: var(--champagne);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
 }
 
 .nav-link:hover {
   color: var(--text);
-  background: var(--surface-muted);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
 }
 
 .nav-link.active {
   color: var(--primary-dark);
-  background: var(--primary-soft);
 }
 
 /* ---------- Buttons (soft pill shapes) ---------- */
@@ -282,51 +319,221 @@ a {
 
 /* ---------- Home: hero banner ---------- */
 .hero {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 24px;
-  padding: 40px;
-  background: linear-gradient(135deg, var(--surface) 0%, var(--primary-soft) 55%, var(--champagne-soft) 100%);
+  gap: 40px;
+  padding: 56px 56px 56px 60px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(200, 173, 127, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, var(--surface) 0%, var(--primary-soft) 60%, var(--champagne-soft) 100%);
+}
+
+/* a fine inner champagne border, like a printed invitation */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(200, 173, 127, 0.38);
+  border-radius: calc(var(--radius) - 6px);
+  pointer-events: none;
+}
+
+.hero-text {
+  position: relative;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 5.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--primary-dark);
 }
 
 .eyebrow {
-  margin-bottom: 8px;
-  color: var(--primary-dark);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #7b6038; /* deeper champagne: 4.97:1 on the blush banner */
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+}
+
+.eyebrow-line {
+  width: 36px;
+  height: 1px;
+  background: var(--champagne);
 }
 
 .lead {
   color: var(--text-muted);
   font-size: 1.08rem;
   max-width: 46ch;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
-.hero-art {
-  width: 100%;
-  max-width: 360px;
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 1.02rem;
+}
+
+/* the kinds of events EventWise suits, as a quiet line of text */
+.occasions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 28px 0 0;
+  padding: 0;
+  overflow: hidden; /* hides the dot before whichever item starts a line */
+  list-style: none;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-style: italic;
+}
+
+.occasions li {
+  position: relative;
+  white-space: nowrap;
+}
+
+.occasions li::before {
+  content: '·';
+  position: absolute;
+  left: -14px;
+  color: var(--champagne-deep);
+  font-style: normal;
+}
+
+/* Arched picture frame (HeroPhoto.jsx). The photo will go inside .hero-photo-frame. */
+.hero-photo {
+  position: relative;
   justify-self: center;
+  width: 100%;
+  max-width: 330px;
+}
+
+.hero-photo-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  border: 1px solid rgba(200, 173, 127, 0.55);
+  box-shadow: 0 0 0 8px rgba(255, 253, 250, 0.7), 0 0 0 9px rgba(200, 173, 127, 0.35), var(--shadow-hover);
+  background: var(--primary-soft);
+}
+
+.hero-photo-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Floating hearts and sparkles around the frame */
+.float {
+  position: absolute;
+  display: block;
+  animation: float-drift 7s ease-in-out infinite;
+}
+
+.float svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.float-heart svg {
+  fill: var(--primary);
+  opacity: 0.55;
+}
+
+.float-sparkle svg {
+  fill: var(--champagne);
+  opacity: 0.85;
+}
+
+.float-1 { width: 22px; height: 22px; top: 8%; left: -9%; }
+.float-2 { width: 14px; height: 14px; bottom: 20%; right: -7%; animation-delay: -2.5s; animation-duration: 8s; }
+.float-3 { width: 20px; height: 20px; top: -3%; right: 10%; animation-delay: -1.2s; animation-duration: 6s; }
+.float-4 { width: 13px; height: 13px; bottom: 6%; left: -4%; animation-delay: -4s; }
+
+@keyframes float-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(8deg); }
+}
+
+/* ---------- Section headings (home) ---------- */
+.section-heading {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.section-kicker {
+  margin-bottom: 4px;
+  color: var(--champagne-deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.section-title-ornament {
+  color: var(--champagne);
+  font-size: 1.1rem;
 }
 
 /* ---------- Home: feature highlights ---------- */
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 18px;
 }
 
 .feature {
-  padding: 20px;
-  transition: box-shadow 0.15s, transform 0.15s;
+  padding: 24px 22px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
 
 .feature:hover {
   box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
+  border-color: #e3d3bf;
+  transform: translateY(-3px);
+}
+
+.feature-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.feature-number {
+  color: var(--champagne);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-style: italic;
+  line-height: 1;
 }
 
 /* Round icon badge with a hairline champagne rim (shared by many cards) */
@@ -451,11 +658,19 @@ a {
 
 /* ---------- Home: compact banner once events exist ---------- */
 .hero-compact {
-  padding: 28px 40px;
+  padding: 36px 48px 36px 52px;
 }
 
-.hero-compact .hero-art {
-  max-width: 230px;
+.hero-compact h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3rem);
+}
+
+.hero-compact .lead {
+  margin-bottom: 22px;
+}
+
+.hero-compact .hero-photo {
+  max-width: 190px;
 }
 
 /* ---------- Event cards ---------- */
@@ -1690,31 +1905,68 @@ a {
 /* ---------- Footer ---------- */
 .footer {
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%);
 }
 
 .footer-inner {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 20px;
-  padding-bottom: 20px;
+  gap: 6px;
+  padding-top: 28px;
+  padding-bottom: 30px;
+  text-align: center;
 }
 
 .footer p {
   margin: 0;
 }
 
+.footer-ornament {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(260px, 70%);
+  margin-bottom: 10px;
+}
+
+.footer-ornament span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne));
+}
+
+.footer-ornament span:last-child {
+  background: linear-gradient(90deg, var(--champagne), transparent);
+}
+
+.footer-ornament svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--primary);
+  opacity: 0.7;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
 .footer-made {
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--primary-dark);
 }
 
 .footer-meta {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
 }
 
 /* ---------- Responsive (tablets and phones) ---------- */
@@ -1734,11 +1986,34 @@ a {
 @media (max-width: 700px) {
   .hero {
     grid-template-columns: 1fr;
-    padding: 28px 20px;
+    gap: 28px;
+    padding: 36px 24px 32px;
+    text-align: center;
   }
 
-  .hero-art {
-    max-width: 260px;
+  .eyebrow,
+  .occasions {
+    justify-content: center;
+  }
+
+  .occasions li::before {
+    display: none; /* centered lines: spacing alone separates the words */
+  }
+
+  .eyebrow::after {
+    content: ''; /* matching line on the right when the label is centered */
+    width: 36px;
+    height: 1px;
+    background: var(--champagne);
+  }
+
+  .lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-photo {
+    max-width: 210px;
     order: -1; /* show the picture above the text on phones */
   }
 
@@ -1748,10 +2023,10 @@ a {
   }
 
   .hero-compact {
-    padding: 24px 20px;
+    padding: 30px 22px;
   }
 
-  .hero-compact .hero-art {
+  .hero-compact .hero-photo {
     display: none; /* save space on phones once the user has events */
   }
 
@@ -1912,7 +2187,13 @@ a {
   .card:hover,
   .feature:hover,
   .event-card:hover,
-  .summary-card:hover {
+  .summary-card:hover,
+  .brand:hover svg {
     transform: none !important;
+  }
+
+  /* floating hearts and sparkles stay still */
+  .float {
+    animation: none !important;
   }
 }
