@@ -142,3 +142,24 @@ export const EXPENSE_CATEGORIES = [
 ];
 export const RSVP_OPTIONS = ['Pending', 'Yes', 'No', 'Maybe'];
 export const LEVELS = ['Low', 'Medium', 'High'];
+
+// ---------- Event types ----------
+// The stored values (also allowed by the database's CHECK rule on events.event_type).
+// 'Other' is the neutral default for new events and for older events saved before
+// event types existed.
+export const EVENT_TYPES = ['Wedding', 'Graduation', 'Birthday', 'Business', 'Other'];
+export const DEFAULT_EVENT_TYPE = 'Other';
+
+// What people see on screen (only Business has a longer label).
+const EVENT_TYPE_LABELS = { Business: 'Business / Conference' };
+
+// Any missing or unknown value becomes the neutral default.
+export function normalizeEventType(value) {
+  return EVENT_TYPES.includes(value) ? value : DEFAULT_EVENT_TYPE;
+}
+
+// 'Business' -> 'Business / Conference'; others are shown as stored.
+export function eventTypeLabel(value) {
+  const type = normalizeEventType(value);
+  return EVENT_TYPE_LABELS[type] || type;
+}

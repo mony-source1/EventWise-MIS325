@@ -718,6 +718,224 @@ a {
   max-width: 190px;
 }
 
+/* ---------- Event type pictures (EventTypeArt.jsx) ----------
+   An approved local photo, or a neutral cream placeholder with the type's line icon. */
+.type-art {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(160deg, var(--surface) 0%, var(--champagne-soft) 100%);
+}
+
+/* each placeholder gets its own quiet tint from the palette */
+.type-art-graduation { background: linear-gradient(160deg, var(--surface) 0%, #ece6db 100%); }
+.type-art-birthday   { background: linear-gradient(160deg, var(--surface) 0%, #f4e7e2 100%); }
+.type-art-business   { background: linear-gradient(160deg, var(--surface) 0%, #e9e5de 100%); }
+.type-art-other      { background: linear-gradient(160deg, var(--surface) 0%, var(--surface-muted) 100%); }
+
+.type-art-img {
+  object-fit: cover; /* crops instead of stretching */
+}
+
+.type-art-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  color: var(--champagne-deep);
+  font-size: 2.4rem;
+}
+
+/* fine champagne inner line, like the banners */
+.type-art-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(201, 174, 124, 0.45);
+  border-radius: inherit;
+}
+
+/* wide strip across the top of an event card */
+.type-art-card {
+  margin: -20px -20px 0;
+  height: 128px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* small arch on the event banner */
+.type-art-banner {
+  width: 150px;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(201, 174, 124, 0.7);
+  border-radius: 999px 999px 14px 14px;
+  box-shadow: 0 0 0 5px rgba(255, 253, 248, 0.85), 0 0 0 6px rgba(201, 174, 124, 0.35);
+}
+
+/* the five arches in the home page gallery */
+.type-art-gallery {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 1px solid rgba(201, 174, 124, 0.7);
+  border-radius: 999px 999px 12px 12px;
+  box-shadow: 0 0 0 4px rgba(255, 253, 248, 0.85), 0 0 0 5px rgba(201, 174, 124, 0.35), var(--shadow);
+}
+
+.type-art-gallery .type-art-placeholder {
+  font-size: 1.9rem;
+}
+
+/* ---------- Home: gallery of event types (HeroPhoto.jsx) ---------- */
+.hero-gallery {
+  max-width: 420px;
+}
+
+.gallery-arches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* three arches on top, two centered underneath */
+.gallery-item {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.gallery-item:nth-child(4) { grid-column: 2 / span 2; }
+.gallery-item:nth-child(5) { grid-column: 4 / span 2; }
+
+.gallery-label {
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.photo-credit span {
+  display: block;
+}
+
+.hero-compact .hero-gallery {
+  max-width: 330px;
+}
+
+.hero-compact .gallery-arches {
+  gap: 12px 12px;
+}
+
+.hero-compact .gallery-label {
+  font-size: 0.86rem;
+}
+
+/* ---------- Event type label ---------- */
+.chip-type {
+  background: var(--surface);
+  color: var(--champagne-deep); /* 5.6:1 on warm white */
+  border-color: #e3d3b5;
+}
+
+.chip-type .icon {
+  font-size: 1.05em;
+}
+
+.event-card-chips,
+.event-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.event-banner-chips .chip {
+  padding: 5px 14px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Event form: event type picker ---------- */
+.type-picker {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.type-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.type-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--field-bg);
+  color: var(--text);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.type-option .icon {
+  color: var(--champagne-deep);
+}
+
+.type-option:hover {
+  border-color: var(--champagne);
+}
+
+/* the real radio button stays in the page for keyboards and screen readers */
+.type-picker .type-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* chosen: charcoal with ivory text (like the active tab), not color alone */
+.type-option-selected {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+.type-option-selected .icon {
+  color: var(--champagne);
+}
+
+.type-option:has(input:focus-visible) {
+  outline: 2px solid var(--champagne-deep);
+  outline-offset: 2px;
+}
+
 /* ---------- Event cards ---------- */
 .event-grid {
   display: grid;
@@ -987,8 +1205,18 @@ a {
 }
 
 .event-banner-text,
+.event-banner-side,
 .event-banner-actions {
   position: relative; /* above the decorative border */
+}
+
+/* the event type's arch, with Edit / Delete underneath */
+.event-banner-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+  flex-shrink: 0;
 }
 
 .event-banner h1 {
@@ -2269,6 +2497,25 @@ a {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+  }
+
+  .event-banner-side {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+  }
+
+  .event-banner-side .event-banner-actions {
+    flex: 1 1 0;
+    min-width: 0; /* lets Edit / Delete wrap beside the arch instead of overflowing */
+  }
+
+  .type-art-banner {
+    width: 92px;
+  }
+
+  .hero-gallery {
+    max-width: 360px;
   }
 
   .stat-tiles {

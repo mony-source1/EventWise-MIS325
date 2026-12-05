@@ -29,6 +29,7 @@ export function createSampleEvents() {
       location: 'Todd Hall Atrium',
       budget: 1200,
       description: 'An evening for MIS students to meet local employers, alumni and faculty.',
+      eventType: 'Other', // neutral default; the user picks a type with Edit
       createdAt,
       expenses: [
         { id: 'nn-exp-1', description: 'Atrium booking fee', category: 'Venue', amount: 300, date: daysFromToday(-10) },
@@ -63,6 +64,7 @@ export function createSampleEvents() {
       location: 'Carson Center, Room 210',
       budget: 300,
       description: 'Hands-on workshop where students get feedback on their resumes.',
+      eventType: 'Other', // neutral default; the user picks a type with Edit
       createdAt,
       expenses: [
         { id: 'rw-exp-1', description: 'Pizza for attendees', category: 'Food & Drink', amount: 185, date: daysFromToday(-1) },
@@ -90,6 +92,7 @@ export function createSampleEvents() {
       location: 'CUB Senior Ballroom',
       budget: 2500,
       description: 'Annual dinner to celebrate club members, officers and faculty advisors.',
+      eventType: 'Other', // neutral default; the user picks a type with Edit
       createdAt,
       expenses: [
         { id: 'cb-exp-1', description: 'Ballroom rental', category: 'Venue', amount: 900, date: daysFromToday(-20) },

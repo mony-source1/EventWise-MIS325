@@ -22,7 +22,7 @@ const FEATURES = [
 ];
 
 // Shown under the hero so every kind of event feels at home.
-const OCCASIONS = ['Weddings', 'Graduations', 'Club events', 'Business gatherings', 'Celebrations'];
+const OCCASIONS = ['Weddings', 'Graduations', 'Birthdays', 'Conferences', 'Every celebration'];
 
 // Upcoming events first (soonest at the top), then past events (most recent first).
 function sortEvents(events) {

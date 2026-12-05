@@ -14,7 +14,7 @@
 //   The mock functions already work the same way (with a tiny pretend delay), which means
 //   the pages are written correctly for Supabase from day one.
 
-import { createId } from './utils.js';
+import { createId, normalizeEventType } from './utils.js';
 import { createSampleEvents } from './mockData.js';
 
 const STORAGE_KEY = 'eventwise-data';
@@ -38,6 +38,9 @@ function normalizeEvent(event) {
     location: String(event.location || ''),
     budget: Number(event.budget) || 0,
     description: String(event.description || ''),
+    // Events saved before event types existed (or with an unknown type) read as 'Other'.
+    // Reading never rewrites storage; the value is only saved when the event changes.
+    eventType: normalizeEventType(event.eventType),
     createdAt: event.createdAt || new Date().toISOString(),
   };
   for (const list of LIST_NAMES) {
@@ -96,7 +99,7 @@ export async function getEvent(eventId) {
   return event ? copy(event) : null;
 }
 
-// Adds a new event. `details` = { name, date, location, budget, description }.
+// Adds a new event. `details` = { name, date, location, budget, description, eventType }.
 // Returns the new event (including its new id).
 export async function createEvent(details) {
   await wait(MOCK_DELAY_MS);

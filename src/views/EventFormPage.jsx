@@ -9,9 +9,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { createEvent, getEvent, updateEvent } from '@/lib/data.js';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
-import Icon from '@/components/Icon.jsx';
+import Icon, { EVENT_TYPE_ICONS } from '@/components/Icon.jsx';
+import { EVENT_TYPES, DEFAULT_EVENT_TYPE, normalizeEventType, eventTypeLabel } from '@/lib/utils.js';
 
-const EMPTY_FORM = { name: '', date: '', location: '', budget: '', description: '' };
+const EMPTY_FORM = { name: '', eventType: DEFAULT_EVENT_TYPE, date: '', location: '', budget: '', description: '' };
 
 // Checks the form and returns an object of error messages (empty object = no errors).
 function validate(form) {
@@ -77,6 +78,7 @@ function EventForm({ id, existing }) {
     existing
       ? {
           name: existing.name,
+          eventType: normalizeEventType(existing.eventType), // older events show 'Other'
           date: existing.date,
           location: existing.location,
           budget: String(existing.budget),
@@ -108,6 +110,7 @@ function EventForm({ id, existing }) {
 
     const details = {
       name: form.name.trim(),
+      eventType: normalizeEventType(form.eventType),
       date: form.date,
       location: form.location.trim(),
       budget: Number(form.budget),
@@ -180,6 +183,26 @@ function EventForm({ id, existing }) {
           </>,
           (props) => <input type="text" placeholder="e.g. Spring Club Banquet" maxLength={80} {...props} />
         )}
+
+        <fieldset className="field type-picker">
+          <legend>Event type</legend>
+          <div className="type-options">
+            {EVENT_TYPES.map((type) => (
+              <label key={type} className={`type-option ${form.eventType === type ? 'type-option-selected' : ''}`}>
+                <input
+                  type="radio"
+                  name="eventType"
+                  value={type}
+                  checked={form.eventType === type}
+                  onChange={handleChange}
+                />
+                <Icon name={EVENT_TYPE_ICONS[type]} />
+                <span>{eventTypeLabel(type)}</span>
+              </label>
+            ))}
+          </div>
+          <p className="field-hint">Choose the closest match. Other works for anything else, and you can change it later.</p>
+        </fieldset>
 
         <div className="field-row">
           {field(

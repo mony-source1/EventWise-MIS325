@@ -18,7 +18,7 @@
 
 import { getSupabase } from './supabaseClient.js';
 import { createSampleEvents } from './mockData.js';
-import { EXPENSE_CATEGORIES, RSVP_OPTIONS, LEVELS } from './utils.js';
+import { EXPENSE_CATEGORIES, RSVP_OPTIONS, LEVELS, EVENT_TYPES, DEFAULT_EVENT_TYPE, normalizeEventType } from './utils.js';
 
 // One request fetches an event together with all of its items.
 const EVENT_WITH_ITEMS = '*, expenses(*), guests(*), tasks(*), risks(*)';
@@ -89,6 +89,8 @@ function toEvent(row) {
     location: row.location,
     budget: Number(row.budget),
     description: row.description ?? '',
+    // Missing (database not migrated yet) or unknown -> the neutral 'Other'.
+    eventType: normalizeEventType(row.event_type),
     createdAt: row.created_at,
     expenses: [...(row.expenses || [])].sort(byCreated).map((x) => ({
       id: x.id,
@@ -158,6 +160,7 @@ const EVENT_COLUMNS = {
   location: ['location'],
   budget: ['budget', (v) => Number(v) || 0],
   description: ['description', (v) => v ?? ''],
+  eventType: ['event_type', normalizeEventType],
 };
 
 // Copies only the known fields that are present, renaming them to database columns.
@@ -198,7 +201,7 @@ export async function getEvent(eventId) {
   return row ? toEvent(row) : null;
 }
 
-// Adds a new event. `details` = { name, date, location, budget, description }.
+// Adds a new event. `details` = { name, date, location, budget, description, eventType }.
 // Returns the new event (including its new id).
 export async function createEvent(details) {
   const row = await run(
@@ -371,6 +374,8 @@ function validateForDatabase(events) {
       location: requireText(event.location, 'the location', 100, where),
       budget: Math.round(budget * 100) / 100,
       description: optionalText(event.description, 'the description', 500, where),
+      // Old backups have no eventType: they import as 'Other'.
+      eventType: choice(event.eventType, EVENT_TYPES, DEFAULT_EVENT_TYPE, 'the event type', where),
 
       expenses: listOf('expenses').map((x, i) => {
         const at = `${where}, expense ${i + 1}`;

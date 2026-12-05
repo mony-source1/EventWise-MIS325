@@ -109,13 +109,15 @@ npm run start
 2. **SQL Editor →** run [`supabase/schema.sql`](supabase/schema.sql) once (tables, Row Level Security, grants, and the two functions below).
 3. **Authentication → Sign In / Providers:** Email **on**, Confirm email **on**, Allow new sign-ups **on**, Anonymous sign-ins **off**. **Passwords:** minimum length **8**.
 4. **Authentication → URL Configuration:** Site URL = your app's address (`http://localhost:3000` while developing, your Vercel address when live); add `<address>/**` to Redirect URLs.
-5. **SQL Editor →** run [`supabase/verify_readonly.sql`](supabase/verify_readonly.sql): all **33 checks should say PASS**.
+5. **SQL Editor →** run [`supabase/verify_readonly.sql`](supabase/verify_readonly.sql): all **36 checks should say PASS**.
+
+**Existing project created before event types?** Export a backup in the app, then run [`supabase/migrate_add_event_type.sql`](supabase/migrate_add_event_type.sql) (adds `events.event_type`, default `Other`; no existing row is changed), then `verify_readonly.sql`. [`supabase/rollback_event_type.sql`](supabase/rollback_event_type.sql) undoes it (the chosen event types are lost; nothing else is).
 
 ### Database design
 
 | Table | Holds | Linked to |
 |---|---|---|
-| `events` | name, date, location, budget, description | the owner's account |
+| `events` | name, date, location, budget, description, event type | the owner's account |
 | `expenses`, `guests`, `tasks`, `risks` | the items of one event | their event **and** the same owner |
 | `user_settings` | when the sample events were loaded | the owner's account |
 
@@ -138,7 +140,9 @@ Both functions run **as the signed-in user**, so every security rule still appli
 | File in `supabase/` | Purpose |
 |---|---|
 | `schema.sql` | Creates everything (run once) |
-| `verify_readonly.sql` | 33 read-only security checks – safe to run any time |
+| `verify_readonly.sql` | 36 read-only security checks – safe to run any time (34–36 need the event-type migration) |
+| `migrate_add_event_type.sql` | Adds the event type column to a project created before it existed |
+| `rollback_event_type.sql` | Undoes that migration (the chosen event types are lost) |
 | `diagnose_privileges.sql` | Read-only report of grants, functions and event triggers |
 | `fix_privileges.sql` | One-time fix for projects created before the 2026-12-05 schema update |
 | `verify.sql` | Optional behaviour test as two users; every change is always rolled back |

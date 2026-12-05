@@ -10,7 +10,9 @@
 -- switch, or call to replace_all_events / initialize_demo_data.
 --
 -- How to run: Supabase → SQL Editor → New query → paste → Run
--- (role: postgres). Every row (33 checks) should say PASS.
+-- (role: postgres). Every row (36 checks) should say PASS.
+-- Checks 34-36 (and the event_type parts of 12, 13 and 24) describe the database
+-- AFTER migrate_add_event_type.sql; before that migration they show FAIL.
 -- =====================================================================
 
 with
@@ -90,13 +92,13 @@ checks(n, area, check_name, expected, actual) as (
        from table_privs where grantee = 'authenticated'::regrole group by relname) s)
   union all
   select 12, 'Grants', 'Columns signed-in users may INSERT',
-    'events: budget description event_date location name | expenses: amount category description event_id expense_date | guests: email event_id name party_size phone rsvp | risks: backup_plan description event_id impact likelihood | tasks: done due_date event_id priority title | user_settings: samples_loaded_at',
+    'events: budget description event_date event_type location name | expenses: amount category description event_id expense_date | guests: email event_id name party_size phone rsvp | risks: backup_plan description event_id impact likelihood | tasks: done due_date event_id priority title | user_settings: samples_loaded_at',
     (select string_agg(x, ' | ' order by x) from (
        select relname || ': ' || string_agg(attname, ' ' order by attname) as x
        from column_privs where grantee = 'authenticated'::regrole and privilege_type = 'INSERT' group by relname) s)
   union all
   select 13, 'Grants', 'Columns signed-in users may UPDATE',
-    'events: budget description event_date location name | expenses: amount category description expense_date | guests: email name party_size phone rsvp | risks: backup_plan description impact likelihood | tasks: done due_date priority title | user_settings: samples_loaded_at',
+    'events: budget description event_date event_type location name | expenses: amount category description expense_date | guests: email name party_size phone rsvp | risks: backup_plan description impact likelihood | tasks: done due_date priority title | user_settings: samples_loaded_at',
     (select string_agg(x, ' | ' order by x) from (
        select relname || ': ' || string_agg(attname, ' ' order by attname) as x
        from column_privs where grantee = 'authenticated'::regrole and privilege_type = 'UPDATE' group by relname) s)
@@ -156,7 +158,7 @@ checks(n, area, check_name, expected, actual) as (
         and conrelid in ('public.events'::regclass, 'public.user_settings'::regclass))::text
   union all
   select 24, 'Constraints', 'Value rules (CHECK) per table',
-    'events: 4 | expenses: 3 | guests: 5 | risks: 4 | tasks: 2',
+    'events: 5 | expenses: 3 | guests: 5 | risks: 4 | tasks: 2',
     (select string_agg(x, ' | ' order by x) from (
        select c.relname || ': ' || count(*) as x
        from pg_constraint k join tbl c on c.oid = k.conrelid
@@ -212,6 +214,32 @@ checks(n, area, check_name, expected, actual) as (
         and p.prorettype = 'event_trigger'::regtype::oid
         and e.evtname = 'ensure_rls' and e.evtenabled::text <> 'D'
     ) then 'yes' else 'no' end
+
+  -- ===================== EVENT TYPE (migrate_add_event_type.sql) =====================
+  -- Catalog-only checks: they never read event_type values, so this file still runs
+  -- (showing FAIL here) on a database that has not been migrated yet.
+  union all
+  select 34, 'Event type', 'events.event_type: text, required, default Other',
+    'text not null default ''Other''::text',
+    (select format_type(a.atttypid, a.atttypmod)
+            || case when a.attnotnull then ' not null' else ' null' end
+            || ' default ' || coalesce(pg_get_expr(d.adbin, d.adrelid), 'none')
+       from pg_attribute a
+       left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+      where a.attrelid = 'public.events'::regclass and a.attname = 'event_type' and not a.attisdropped)
+  union all
+  select 35, 'Event type', 'Allowed values rule (CHECK) on event_type',
+    'Birthday Business Graduation Other Wedding',
+    (select string_agg(v, ' ' order by v) from (
+       select (regexp_matches(pg_get_constraintdef(k.oid), '''([A-Za-z]+)''::text', 'g'))[1] as v
+       from pg_constraint k
+       where k.conrelid = 'public.events'::regclass and k.contype = 'c' and k.conname = 'events_event_type_check') s)
+  union all
+  select 36, 'Event type', 'Import / Reset (replace_all_events) saves eventType', 'yes',
+    case when exists (select 1 from fn where proname = 'replace_all_events'
+                        and pg_get_functiondef(oid) like '%event_type%'
+                        and pg_get_functiondef(oid) like '%eventType%')
+         then 'yes' else 'no' end
 )
 select n as "#",
        area,

@@ -6,12 +6,15 @@
 --   • 1 settings table: user_settings (remembers if sample events were loaded)
 --   • Row Level Security: every signed-in user sees and changes ONLY their own rows
 --   • Explicit grants: signed-out visitors (anon) get no access at all
+--   • events.event_type: Wedding, Graduation, Birthday, Business or Other (default)
 --   • replace_all_events(): Import / Reset demo data in one safe transaction
 --   • initialize_demo_data(): loads the 3 sample events once per account
 --
 -- Written for a NEW Supabase project (PostgreSQL 17+) with these settings:
 --   Enable Data API: ON · Automatic grants on new tables: OFF · Automatic RLS: ON
--- After running it, check the result with verify_readonly.sql (33 checks, all PASS).
+-- After running it, check the result with verify_readonly.sql (36 checks, all PASS).
+-- Projects created with an earlier copy of this file (no event_type column) run
+-- migrate_add_event_type.sql instead of this file.
 --
 -- How to run: Supabase dashboard → SQL Editor → New query → paste this whole
 -- file → Run. Everything is inside one transaction (begin … commit): if any
@@ -22,6 +25,7 @@
 -- translates them to the app's camelCase names:
 --   event_date ↔ date · expense_date ↔ date · party_size ↔ partySize
 --   due_date ↔ dueDate · backup_plan ↔ backupPlan · created_at ↔ createdAt
+--   event_type ↔ eventType
 -- =====================================================================
 
 begin;
@@ -41,6 +45,9 @@ create table public.events (
   location     text not null check (char_length(btrim(location)) between 1 and 100),
   budget       numeric(12,2) not null default 0 check (budget >= 0),
   description  text not null default '' check (char_length(description) <= 500),
+  event_type   text not null default 'Other'
+               constraint events_event_type_check
+               check (event_type in ('Wedding', 'Graduation', 'Birthday', 'Business', 'Other')),
   created_at   timestamptz not null default now(),
   unique (id, user_id)   -- lets child tables require "same owner as the event"
 );
@@ -181,8 +188,8 @@ revoke truncate, references, trigger, maintain
 grant select, delete on table public.events, public.expenses, public.guests, public.tasks, public.risks
   to authenticated;
 
-grant insert (name, event_date, location, budget, description)        on public.events   to authenticated;
-grant update (name, event_date, location, budget, description)        on public.events   to authenticated;
+grant insert (name, event_date, location, budget, description, event_type) on public.events to authenticated;
+grant update (name, event_date, location, budget, description, event_type) on public.events to authenticated;
 
 grant insert (event_id, description, category, amount, expense_date)  on public.expenses to authenticated;
 grant update (description, category, amount, expense_date)            on public.expenses to authenticated;
@@ -258,13 +265,14 @@ begin
   end loop;
 
   -- (b) Replace. Any error below (bad date, missing name, rsvp not allowed,
-  --     amount 0, text too long, …) undoes the delete as well.
+  --     event type not allowed, amount 0, text too long, …) undoes the delete as well.
   delete from public.events where user_id = (select auth.uid());   -- items go with them (cascade)
 
   for ev in select value from jsonb_array_elements(p_events) loop
-    insert into public.events (name, event_date, location, budget, description)
+    insert into public.events (name, event_date, location, budget, description, event_type)
     values (ev ->> 'name', (ev ->> 'date')::date, ev ->> 'location',
-            coalesce((ev ->> 'budget')::numeric, 0), coalesce(ev ->> 'description', ''))
+            coalesce((ev ->> 'budget')::numeric, 0), coalesce(ev ->> 'description', ''),
+            coalesce(nullif(ev ->> 'eventType', ''), 'Other'))   -- old backups: 'Other'
     returning id into new_id;
 
     insert into public.expenses (event_id, description, category, amount, expense_date)

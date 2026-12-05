@@ -171,10 +171,44 @@ const PATHS = {
       <path d="M12 11v5.2M12 7.8h.01" />
     </>
   ),
+  rings: (
+    <>
+      <circle cx="9" cy="14" r="5.5" />
+      <circle cx="15" cy="14" r="5.5" />
+      <path d="m10.5 5 1.5-2 1.5 2-1.5 1.8z" />
+    </>
+  ),
+  'grad-cap': (
+    <>
+      <path d="M2.5 9.5 12 5l9.5 4.5L12 14z" />
+      <path d="M6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5v5" />
+    </>
+  ),
+  cake: (
+    <>
+      <rect x="4" y="11" width="16" height="9" rx="2" />
+      <path d="M4 15c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M12 11V7.5M12 4.2c.8.8.8 1.8 0 2.4-.8-.6-.8-1.6 0-2.4" />
+    </>
+  ),
+  briefcase: (
+    <>
+      <rect x="3.5" y="7.5" width="17" height="12" rx="2.5" />
+      <path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M11 12.5v1.5h2v-1.5" />
+    </>
+  ),
 };
 
 // One symbol per RSVP answer, so the answer is never shown by color alone.
 export const RSVP_ICONS = { Yes: 'check', Maybe: 'question', No: 'x-circle', Pending: 'clock' };
+
+// One symbol per event type (shown next to the type's name, never instead of it).
+export const EVENT_TYPE_ICONS = {
+  Wedding: 'rings',
+  Graduation: 'grad-cap',
+  Birthday: 'cake',
+  Business: 'briefcase',
+  Other: 'sparkles',
+};
 
 export default function Icon({ name, label, className = '', strokeWidth = 1.6, size = '1em' }) {
   const shape = PATHS[name];

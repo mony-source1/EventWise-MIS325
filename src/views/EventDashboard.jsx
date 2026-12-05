@@ -19,6 +19,7 @@ import ConfirmButton from '@/components/ConfirmButton.jsx';
 import Loading from '@/components/Loading.jsx';
 import MessageCard from '@/components/MessageCard.jsx';
 import Icon from '@/components/Icon.jsx';
+import EventTypeArt, { EventTypeChip } from '@/components/EventTypeArt.jsx';
 import usePageTitle from '@/lib/usePageTitle.js';
 import OverviewTab from './tabs/OverviewTab.jsx';
 import BudgetTab from './tabs/BudgetTab.jsx';
@@ -123,7 +124,10 @@ export default function EventDashboard() {
       {/* ---------- Event banner ---------- */}
       <section className="event-banner">
         <div className="event-banner-text">
-          <span className={chipClass}>{countdownLabel(event.date)}</span>
+          <div className="event-banner-chips">
+            <EventTypeChip type={event.eventType} />
+            <span className={chipClass}>{countdownLabel(event.date)}</span>
+          </div>
           <h1>{event.name}</h1>
           <ul className="event-banner-facts">
             <li><Icon name="calendar" /> {formatDate(event.date)}</li>
@@ -132,16 +136,19 @@ export default function EventDashboard() {
           </ul>
           {event.description && <p className="event-banner-desc">{event.description}</p>}
         </div>
-        <div className="event-banner-actions">
-          <Link href={`/events/${id}/edit`} className="btn btn-light btn-sm">
-            <Icon name="pencil" /> Edit details
-          </Link>
-          <ConfirmButton
-            onConfirm={handleDelete}
-            label="Delete event"
-            question="Delete this event?"
-            className="btn btn-ghost-light btn-sm"
-          />
+        <div className="event-banner-side">
+          <EventTypeArt type={event.eventType} variant="banner" sizes="(max-width: 700px) 120px, 150px" />
+          <div className="event-banner-actions">
+            <Link href={`/events/${id}/edit`} className="btn btn-light btn-sm">
+              <Icon name="pencil" /> Edit details
+            </Link>
+            <ConfirmButton
+              onConfirm={handleDelete}
+              label="Delete event"
+              question="Delete this event?"
+              className="btn btn-ghost-light btn-sm"
+            />
+          </div>
         </div>
       </section>
 

@@ -1,10 +1,11 @@
 // EventCard: one event in the "My Events" grid.
-// Shows a calendar-style date badge, the name, location, countdown and quick stats,
+// Shows the event type's picture and label, a calendar-style date badge, the name, location, countdown and quick stats,
 // plus Open / Edit / Delete buttons.
 import Link from 'next/link';
 import ProgressBar from './ProgressBar.jsx';
 import ConfirmButton from './ConfirmButton.jsx';
 import Icon from './Icon.jsx';
+import EventTypeArt, { EventTypeChip } from './EventTypeArt.jsx';
 import {
   parseDate,
   daysUntil,
@@ -29,6 +30,8 @@ export default function EventCard({ event, onDelete }) {
 
   return (
     <article className="event-card card">
+      <EventTypeArt type={event.eventType} variant="card" sizes="(max-width: 700px) 100vw, 380px" />
+
       <div className="event-card-top">
         {date && (
           <div className="date-badge" aria-hidden="true">
@@ -46,7 +49,10 @@ export default function EventCard({ event, onDelete }) {
         </div>
       </div>
 
-      <span className={chipClass}>{countdownLabel(event.date)}</span>
+      <div className="event-card-chips">
+        <EventTypeChip type={event.eventType} />
+        <span className={chipClass}>{countdownLabel(event.date)}</span>
+      </div>
 
       <div className="event-card-stat">
         <div className="stat-row">
