@@ -1,6 +1,6 @@
 # EventWise — Migration Plan: React + Vite → Next.js
 
-**Status:** ✅ Complete. Steps M1–M8 are done on branch `nextjs-migration`. Merging into `main` waits for approval.
+**Status:** ✅ Complete. Steps M1–M8 are done and merged into `main`.
 **Original version:** saved as Git tag `vite-version` (Steps 1–10 of PLAN.md).
 **Reason:** the MIS 325 professor recommends building locally with **Next.js and mock data**, then connecting **Supabase** and **Vercel** after Thanksgiving.
 
@@ -85,6 +85,10 @@ Each step is tested and then waits for approval before the next one.
 | M8 | ✅ | README, PLAN.md and this file updated |
 
 ## Connecting Supabase later (after Thanksgiving)
+
+> ✅ **Done (S1–S6).** The final design adds a `user_settings` table, explicit column-level
+> grants and two all-or-nothing functions; see `README.md` ("Setting up Supabase", "Security")
+> and `supabase/SECURITY_VERIFICATION.md`. The original outline below is kept for reference.
 
 | Table | Main columns |
 |---|---|

@@ -9,8 +9,9 @@
 --   • replace_all_events(): Import / Reset demo data in one safe transaction
 --   • initialize_demo_data(): loads the 3 sample events once per account
 --
--- Written for a NEW Supabase project with these settings:
+-- Written for a NEW Supabase project (PostgreSQL 17+) with these settings:
 --   Enable Data API: ON · Automatic grants on new tables: OFF · Automatic RLS: ON
+-- After running it, check the result with verify_readonly.sql (33 checks, all PASS).
 --
 -- How to run: Supabase dashboard → SQL Editor → New query → paste this whole
 -- file → Run. Everything is inside one transaction (begin … commit): if any
@@ -167,6 +168,15 @@ grant usage on schema public to authenticated;
 revoke all on table public.events, public.expenses, public.guests, public.tasks, public.risks,
                     public.user_settings
   from anon, public;
+
+-- The project's default privileges also give signed-in users TRUNCATE, REFERENCES,
+-- TRIGGER and MAINTAIN on new tables. EventWise never needs them (and TRUNCATE ignores
+-- RLS), so remove them. Added 2026-12-05 after verify_readonly.sql check #11; projects
+-- created with an earlier copy of this file can run fix_privileges.sql instead.
+revoke truncate, references, trigger, maintain
+  on table public.events, public.expenses, public.guests, public.tasks, public.risks,
+           public.user_settings
+  from authenticated;
 
 grant select, delete on table public.events, public.expenses, public.guests, public.tasks, public.risks
   to authenticated;

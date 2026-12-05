@@ -1,7 +1,7 @@
 {
   "name": "eventwise",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "EventWise - an event planning assistant for small and medium-sized events (MIS 325 final project)",
   "type": "module",
   "engines": {

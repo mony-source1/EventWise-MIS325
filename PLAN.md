@@ -2,7 +2,7 @@
 
 **Course:** MIS 325, Washington State University — Final Project
 **App:** EventWise, an event planning assistant for small and medium-sized events
-**Status:** Steps 1–10 are complete. Following the professor's recommendation, the app was then **moved to Next.js with mock data** (see `MIGRATION_PLAN.md`, steps M1–M8, all complete). Step 11 is now: connect **Supabase** and deploy to **Vercel** after Thanksgiving.
+**Status:** Steps 1–10 are complete. Following the professor's recommendation, the app was then **moved to Next.js with mock data** (see `MIGRATION_PLAN.md`, steps M1–M8, all complete), and **connected to Supabase** with sign-in and Row Level Security (steps S1–S6, complete; 33/33 database security checks pass). Step 11, deployment to **Vercel**, follows `DEPLOYMENT.md`.
 
 **Decisions confirmed:** localStorage storage, React + Vite + plain CSS, Export/Import backup included, all planned pages and features kept. (React Router 7 was used instead of 6 because version 6 had security warnings.)
 
