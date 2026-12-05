@@ -5,11 +5,12 @@
 -- own data. It acts as account A and account B (and as a signed-out
 -- visitor) and tries things that MUST be refused.
 --
--- SAFE TO RUN: every attempt happens inside a protected block that is
--- always undone at the end ("rolled back"), even the ones that succeed.
--- No event, item, setting or account is changed. The only thing left
--- behind is a temporary results table that disappears when the SQL
--- Editor session ends.
+-- SAFE TO RUN: every attempt happens inside a protected block (a
+-- PostgreSQL savepoint) that is ALWAYS rolled back at the end, even the
+-- attempts that succeed. No event, item, setting or account is changed.
+-- The only thing written is a temporary results table in pg_temp, which
+-- is private to this session and disappears when the session ends.
+-- There is no COMMIT anywhere in this file.
 --
 -- How it finds the accounts:
 --   A = the owner of the event named "Wedding Celebration"
@@ -21,8 +22,10 @@
 -- Run (role: postgres). Every row in the result should say PASS.
 -- =====================================================================
 
-drop table if exists eventwise_security_results;
-create temp table eventwise_security_results (
+-- "pg_temp" = this session's private temporary area: these two lines can never
+-- touch a real table, only the temporary results table from an earlier run.
+drop table if exists pg_temp.eventwise_security_results;
+create temp table pg_temp.eventwise_security_results (
   n         integer,
   check_name text,
   expected  text,
@@ -179,7 +182,7 @@ begin
     end if;
   end;
 
-  insert into eventwise_security_results (n, check_name, expected, actual)
+  insert into pg_temp.eventwise_security_results (n, check_name, expected, actual)
   select split_part(x, '|', 1)::integer, split_part(x, '|', 2), split_part(x, '|', 3), split_part(x, '|', 4)
   from unnest(res) as x;
 end $$;
@@ -189,5 +192,5 @@ select n as "#",
        expected,
        actual,
        case when expected = actual then 'PASS' else 'FAIL' end as result
-from eventwise_security_results
+from pg_temp.eventwise_security_results
 order by n;
